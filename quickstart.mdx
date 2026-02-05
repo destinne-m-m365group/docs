@@ -1,80 +1,140 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quick Start'
+description: 'Get up and running with ShortlistLLM in 5 minutes'
+icon: 'rocket'
 ---
 
-## Get started in three steps
+# Quick Start Guide
 
-Get your documentation site running locally and make your first customization.
+This guide will help you set up ShortlistLLM and start automatically screening candidates.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Before you begin, make sure you have:
 
-### Step 2: Deploy your changes
+- An active account with a supported ATS (Manatal, Greenhouse, etc.)
+- API credentials from your ATS
+- Admin access to configure integrations
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Step 1: Create Your Account
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Sign Up">
+    Navigate to [ShortlistLLM](http://202.61.230.22:3001/signup) and create your account using your work email.
+  </Step>
+  <Step title="Verify Email">
+    Check your inbox for the verification email and click the confirmation link.
+  </Step>
+  <Step title="Complete Profile">
+    Fill in your organization details and set up your tenant.
+  </Step>
+</Steps>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+## Step 2: Connect Your ATS
 
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+<Tabs>
+  <Tab title="Manatal">
+    1. Log in to your Manatal account
+    2. Go to **Settings** > **API & Integrations**
+    3. Generate a new API key
+    4. Copy the API key
+    5. In ShortlistLLM, go to **Settings** > **Integrations**
+    6. Select **Manatal** and paste your API key
+    7. Click **Test Connection** to verify
+  </Tab>
+  <Tab title="Greenhouse">
+    1. Log in to your Greenhouse account
+    2. Go to **Configure** > **Dev Center** > **API Credentials**
+    3. Create a new API key with Harvest permissions
+    4. Copy the API key
+    5. In ShortlistLLM, go to **Settings** > **Integrations**
+    6. Select **Greenhouse** and paste your API key
+    7. Click **Test Connection** to verify
+  </Tab>
+</Tabs>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+After connecting, ShortlistLLM will automatically sync your jobs and candidates. This may take a few minutes depending on the volume of data.
 </Note>
+
+## Step 3: Enable AI Shortlisting
+
+Once your ATS is connected, you can enable AI shortlisting for specific jobs:
+
+1. Navigate to the **Jobs** page
+2. Find the job you want to enable
+3. Click the **Enable Shortlisting** toggle
+4. ShortlistLLM will generate an Ideal Candidate Persona for the job
+5. New candidates will automatically be processed and scored
+
+<Warning>
+AI shortlisting only processes new candidates by default. To process existing candidates, use the "Reprocess All" option on the job detail page.
+</Warning>
+
+## Step 4: Review AI Results
+
+After enabling shortlisting, you can view the results:
+
+1. Go to the **Jobs** page and click on an enabled job
+2. View the **Candidates** tab to see scored candidates
+3. Click on any candidate to see:
+   - Overall match percentage
+   - Section-by-section breakdown (Skills, Experience, Education, Location)
+   - AI reasoning and notes
+   - Parsed CV data
+
+## What Happens Next
+
+With AI shortlisting enabled:
+
+<CardGroup cols={2}>
+  <Card title="Automatic Processing" icon="gears">
+    New candidates are automatically scored within minutes of being added to your ATS
+  </Card>
+  <Card title="ATS Sync" icon="arrows-rotate">
+    Decisions (shortlist/drop) are automatically synced back to your ATS with AI notes
+  </Card>
+  <Card title="Dashboard Updates" icon="chart-line">
+    Real-time metrics on the dashboard show processing status and pipeline health
+  </Card>
+  <Card title="Notifications" icon="bell">
+    Get notified about processing status and important events
+  </Card>
+</CardGroup>
+
+## Customizing Thresholds
+
+By default, ShortlistLLM uses these decision thresholds:
+
+| Score | Decision |
+|-------|----------|
+| 80%+ | Shortlisted (Priority) |
+| 50-79% | Shortlisted (Review) |
+| Below 50% | Dropped |
+
+To customize these thresholds for your organization:
+
+1. Go to **Settings** > **Tenant Settings**
+2. Adjust the **Shortlist Thresholds** sliders
+3. Click **Save Changes**
+
+<Tip>
+Start with the default thresholds and adjust based on your experience with the AI scoring accuracy for your specific roles.
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Key Concepts" icon="lightbulb" href="/concepts">
+    Learn about Ideal Candidate Personas and scoring dimensions
+  </Card>
+  <Card title="Managing Jobs" icon="briefcase" href="/user-guide/jobs">
+    Deep dive into job management features
+  </Card>
+  <Card title="AI Scoring Details" icon="brain" href="/user-guide/ai-scoring">
+    Understand how AI scoring works in detail
+  </Card>
+  <Card title="Team Setup" icon="users" href="/admin/team">
+    Invite your team members to collaborate
+  </Card>
+</CardGroup>

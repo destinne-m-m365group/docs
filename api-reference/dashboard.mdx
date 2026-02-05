@@ -1,0 +1,348 @@
+---
+title: 'Dashboard API'
+description: 'Analytics and dashboard metrics'
+icon: 'chart-line'
+---
+
+# Dashboard API
+
+Endpoints for retrieving analytics, metrics, and system status.
+
+## Get Statistics
+
+Retrieve overall system statistics.
+
+```http
+GET /dashboard/stats
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| period | string | 30d | Time period: 24h, 7d, 30d, 90d, all |
+
+### Response
+
+```json
+{
+  "period": "30d",
+  "summary": {
+    "total_candidates": 5420,
+    "total_jobs": 45,
+    "total_matches": 12500,
+    "processed_this_period": 2150,
+    "shortlisted_this_period": 430,
+    "dropped_this_period": 1720
+  },
+  "processing": {
+    "in_queue": 85,
+    "processing_now": 12,
+    "avg_processing_time_seconds": 52,
+    "queue_health": "healthy"
+  },
+  "costs": {
+    "total_cost_this_period": 23.65,
+    "avg_cost_per_candidate": 0.011,
+    "currency": "USD"
+  }
+}
+```
+
+### Example
+
+```bash
+curl -X GET "http://202.61.230.22:8004/dashboard/stats?period=7d" \
+  -H "Authorization: Bearer your-token"
+```
+
+---
+
+## Get Detailed Metrics
+
+Retrieve detailed metrics with time-series data.
+
+```http
+GET /dashboard/metrics
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| period | string | 30d | Time period |
+| granularity | string | day | Grouping: hour, day, week |
+
+### Response
+
+```json
+{
+  "period": "30d",
+  "granularity": "day",
+  "metrics": {
+    "candidates_processed": {
+      "total": 2150,
+      "timeline": [
+        {"date": "2026-01-06", "count": 75},
+        {"date": "2026-01-07", "count": 82},
+        {"date": "2026-01-08", "count": 68}
+      ]
+    },
+    "decisions": {
+      "shortlisted1": 215,
+      "shortlisted2": 215,
+      "dropped": 1720,
+      "timeline": [
+        {
+          "date": "2026-01-06",
+          "shortlisted1": 8,
+          "shortlisted2": 7,
+          "dropped": 60
+        }
+      ]
+    },
+    "avg_scores": {
+      "overall": 48.3,
+      "skills": 52.1,
+      "experience": 45.8,
+      "education": 55.2,
+      "location": 40.1,
+      "timeline": [
+        {"date": "2026-01-06", "avg_score": 47.5}
+      ]
+    },
+    "processing_times": {
+      "avg_seconds": 52,
+      "p50_seconds": 48,
+      "p95_seconds": 85,
+      "timeline": [
+        {"date": "2026-01-06", "avg_seconds": 51}
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Get Queue Status
+
+Check the processing queue health.
+
+```http
+GET /dashboard/queue-status
+```
+
+### Response
+
+```json
+{
+  "status": "healthy",
+  "queue": {
+    "pending": 85,
+    "processing": 12,
+    "failed": 3,
+    "completed_last_hour": 145
+  },
+  "workers": {
+    "active": 4,
+    "idle": 0,
+    "total": 4
+  },
+  "rates": {
+    "processing_per_minute": 2.4,
+    "estimated_clear_time_minutes": 35
+  },
+  "last_processed": "2026-02-05T14:30:00Z",
+  "health_checks": {
+    "ai_provider": "healthy",
+    "database": "healthy",
+    "redis": "healthy",
+    "ats_connection": "healthy"
+  }
+}
+```
+
+### Queue Status Values
+
+| Status | Description |
+|--------|-------------|
+| healthy | Normal operation |
+| degraded | Slower than usual, but working |
+| backlogged | Large queue, processing delayed |
+| stalled | No processing occurring |
+| error | System error, needs attention |
+
+---
+
+## Get Activity Log
+
+Retrieve recent activity events.
+
+```http
+GET /dashboard/activity-log
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | integer | 1 | Page number |
+| per_page | integer | 50 | Items per page |
+| type | string | all | Filter by event type |
+| user_id | string | - | Filter by user |
+| start_date | string | - | Start of date range (ISO 8601) |
+| end_date | string | - | End of date range (ISO 8601) |
+
+### Event Types
+
+| Type | Description |
+|------|-------------|
+| candidate_processed | AI completed scoring |
+| candidate_shortlisted | Candidate shortlisted (AI or manual) |
+| candidate_dropped | Candidate dropped (AI or manual) |
+| job_enabled | AI shortlisting enabled |
+| job_disabled | AI shortlisting disabled |
+| icp_generated | Job persona created |
+| sync_completed | ATS sync finished |
+| user_action | User performed action |
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": "event-uuid",
+      "type": "candidate_processed",
+      "message": "Candidate Jane Smith scored 82% for Senior Software Engineer",
+      "details": {
+        "candidate_id": 11111,
+        "job_id": 12345,
+        "score": 82,
+        "decision": "shortlisted1"
+      },
+      "user": null,
+      "created_at": "2026-02-05T14:30:00Z"
+    },
+    {
+      "id": "event-uuid-2",
+      "type": "user_action",
+      "message": "User John Doe manually shortlisted candidate",
+      "details": {
+        "action": "manual_shortlist",
+        "candidate_id": 22222
+      },
+      "user": {
+        "id": "user-uuid",
+        "name": "John Doe",
+        "email": "john@example.com"
+      },
+      "created_at": "2026-02-05T14:25:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 50,
+    "total": 1250,
+    "total_pages": 25
+  }
+}
+```
+
+### Example
+
+```bash
+curl -X GET "http://202.61.230.22:8004/dashboard/activity-log?type=candidate_shortlisted&per_page=20" \
+  -H "Authorization: Bearer your-token"
+```
+
+---
+
+## Get Job Summary
+
+Summary statistics grouped by job.
+
+```http
+GET /dashboard/jobs-summary
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| period | string | 30d | Time period |
+| limit | integer | 10 | Number of jobs to return |
+| sort_by | string | candidates | Sort: candidates, shortlisted, score |
+
+### Response
+
+```json
+{
+  "period": "30d",
+  "jobs": [
+    {
+      "job_id": 12345,
+      "position_name": "Senior Software Engineer",
+      "shortlisting_enabled": true,
+      "metrics": {
+        "total_candidates": 180,
+        "processed": 165,
+        "shortlisted": 45,
+        "dropped": 120,
+        "avg_score": 52.3,
+        "shortlist_rate": 0.27
+      }
+    },
+    {
+      "job_id": 12346,
+      "position_name": "Product Manager",
+      "shortlisting_enabled": true,
+      "metrics": {
+        "total_candidates": 95,
+        "processed": 90,
+        "shortlisted": 22,
+        "dropped": 68,
+        "avg_score": 48.1,
+        "shortlist_rate": 0.24
+      }
+    }
+  ]
+}
+```
+
+---
+
+## Health Check
+
+System health status endpoint.
+
+```http
+GET /health
+```
+
+<Note>
+This endpoint does not require authentication and is used for monitoring.
+</Note>
+
+### Response
+
+```json
+{
+  "status": "healthy",
+  "version": "1.2.3",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "services": {
+    "database": "healthy",
+    "redis": "healthy",
+    "celery": "healthy",
+    "ai_provider": "healthy"
+  }
+}
+```
+
+| Status | Description |
+|--------|-------------|
+| healthy | All systems operational |
+| degraded | Some non-critical issues |
+| unhealthy | Critical systems down |

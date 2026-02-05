@@ -1,0 +1,311 @@
+---
+title: 'Manatal Integration'
+description: 'Connect ShortlistLLM to your Manatal ATS'
+icon: 'link'
+---
+
+# Manatal Integration
+
+This guide walks you through connecting ShortlistLLM to your Manatal Applicant Tracking System.
+
+## Prerequisites
+
+Before you begin, ensure you have:
+
+- A Manatal account with admin access
+- API access enabled for your Manatal plan
+- Permission to generate API keys
+
+## Step 1: Generate Manatal API Key
+
+<Steps>
+  <Step title="Log in to Manatal">
+    Access your Manatal account at [app.manatal.com](https://app.manatal.com)
+  </Step>
+  <Step title="Navigate to Settings">
+    Click on your profile icon and select **Settings**
+  </Step>
+  <Step title="Find API Section">
+    Go to **Settings** > **API & Integrations**
+  </Step>
+  <Step title="Generate API Key">
+    Click **Generate New API Key** or **Create API Key**
+  </Step>
+  <Step title="Copy the Key">
+    Copy the API key immediately - it won't be shown again
+  </Step>
+</Steps>
+
+<Warning>
+Store your API key securely. If you lose it, you'll need to generate a new one.
+</Warning>
+
+### Required Permissions
+
+Your Manatal API key should have access to:
+
+| Permission | Required | Description |
+|------------|----------|-------------|
+| Jobs | Yes | Read job postings |
+| Candidates | Yes | Read candidate profiles |
+| Applications | Yes | Read and update applications |
+| Notes | Yes | Add AI notes to candidates |
+| Tags | Recommended | Tag shortlisted candidates |
+
+## Step 2: Configure in ShortlistLLM
+
+<Steps>
+  <Step title="Open Settings">
+    In ShortlistLLM, go to **Settings** > **Integrations**
+  </Step>
+  <Step title="Select Manatal">
+    Click on the **Manatal** integration card
+  </Step>
+  <Step title="Enter Credentials">
+    Paste your API key in the **API Key** field
+  </Step>
+  <Step title="Test Connection">
+    Click **Test Connection** to verify the setup
+  </Step>
+  <Step title="Save Configuration">
+    Click **Save** to complete the setup
+  </Step>
+</Steps>
+
+### Connection Test
+
+The test connection verifies:
+
+- API key is valid
+- Permissions are sufficient
+- Network connectivity is working
+
+If the test fails:
+
+| Error | Solution |
+|-------|----------|
+| Invalid API Key | Double-check the key was copied correctly |
+| Insufficient Permissions | Generate a new key with all required permissions |
+| Connection Timeout | Check your network or try again later |
+
+## Step 3: Initial Data Sync
+
+After connecting, ShortlistLLM begins syncing your data:
+
+### What Gets Synced
+
+| Data Type | Description | Sync Time |
+|-----------|-------------|-----------|
+| Jobs | All active job postings | ~1-2 minutes |
+| Candidates | Recent candidates (last 90 days) | ~5-10 minutes |
+| Applications | Job-candidate matches | ~5-10 minutes |
+| Pipeline Stages | Your Manatal pipeline configuration | ~1 minute |
+
+<Note>
+Initial sync time depends on the volume of data in your Manatal account. Large accounts may take longer.
+</Note>
+
+### Monitoring Sync Progress
+
+1. Go to **Settings** > **Integrations**
+2. View the **Sync Status** section
+3. Check:
+   - Last sync timestamp
+   - Records synced
+   - Any errors
+
+## Step 4: Configure Webhooks (Recommended)
+
+Webhooks enable real-time updates when candidates apply:
+
+<Steps>
+  <Step title="Get Webhook URL">
+    In ShortlistLLM, go to **Settings** > **Integrations** > **Webhooks**
+    Copy your unique webhook URL
+  </Step>
+  <Step title="Open Manatal Settings">
+    In Manatal, go to **Settings** > **Webhooks**
+  </Step>
+  <Step title="Add New Webhook">
+    Click **Add Webhook** and paste the ShortlistLLM URL
+  </Step>
+  <Step title="Select Events">
+    Enable these webhook events:
+    - New Candidate
+    - Candidate Updated
+    - Application Created
+  </Step>
+  <Step title="Save and Test">
+    Save the webhook and click **Test** to verify
+  </Step>
+</Steps>
+
+<Tip>
+With webhooks configured, new candidates are processed within seconds instead of waiting for the next sync cycle.
+</Tip>
+
+## Pipeline Stage Mapping
+
+ShortlistLLM maps Manatal pipeline stages:
+
+### Default Mapping
+
+| Manatal Stage | ShortlistLLM Stage | AI Action |
+|---------------|-------------------|-----------|
+| New Candidates | In Queue | Process for scoring |
+| Shortlisted | Shortlisted | Already processed |
+| Interview | N/A | No action |
+| Rejected | Dropped | No action |
+
+### Custom Stage Mapping
+
+If you use custom pipeline stages in Manatal:
+
+1. Go to **Settings** > **Integrations** > **Stage Mapping**
+2. Map each Manatal stage to a ShortlistLLM stage
+3. Save the configuration
+
+## How Decisions Sync Back
+
+When ShortlistLLM makes a decision:
+
+### Shortlisted Candidates
+
+1. Candidate is moved to "Shortlisted" stage in Manatal
+2. AI note is added with scoring details
+3. Tag is applied (e.g., "AI-Shortlisted-Priority")
+
+### Dropped Candidates
+
+1. Candidate is moved to "Rejected" stage in Manatal
+2. AI note explains why candidate didn't meet requirements
+3. Tag is applied (e.g., "AI-Dropped")
+
+### AI Notes Format
+
+```
+[ShortlistLLM AI Assessment]
+
+Match Score: 75%
+Decision: Shortlisted (Review)
+
+Skills: 80% - Strong Python and JavaScript skills
+Experience: 70% - 4 years relevant experience (5 preferred)
+Education: 85% - BS Computer Science
+Location: 65% - Remote candidate, hybrid role
+
+Summary: Good technical fit with slightly less experience
+than ideal. Recommend for phone screen.
+
+Processed: 2026-02-05 14:30:22 UTC
+```
+
+## Sync Settings
+
+### Automatic Sync Schedule
+
+| Sync Type | Frequency |
+|-----------|-----------|
+| New Jobs | Every 10 minutes |
+| New Candidates | Every 5 minutes |
+| Full Refresh | Daily at 2 AM |
+
+### Manual Sync
+
+Trigger immediate sync:
+
+1. Go to **Settings** > **Integrations**
+2. Click **Sync Now**
+3. Choose sync type:
+   - **Quick Sync** - New data only
+   - **Full Sync** - All data
+
+## Troubleshooting
+
+### Common Issues
+
+<AccordionGroup>
+  <Accordion title="Jobs not appearing" icon="briefcase">
+    **Possible causes:**
+    - Jobs are inactive/closed in Manatal
+    - API key lacks job read permission
+    - Sync hasn't completed yet
+
+    **Solutions:**
+    - Verify jobs are active in Manatal
+    - Regenerate API key with proper permissions
+    - Wait for sync or trigger manual sync
+  </Accordion>
+
+  <Accordion title="Candidates missing" icon="user">
+    **Possible causes:**
+    - Candidates applied more than 90 days ago
+    - Candidates in archived pipeline
+    - API key lacks candidate permission
+
+    **Solutions:**
+    - Recent candidates sync by default
+    - Check pipeline isn't archived
+    - Verify API permissions
+  </Accordion>
+
+  <Accordion title="Decisions not syncing" icon="arrows-rotate">
+    **Possible causes:**
+    - API key lacks write permission
+    - Rate limiting from Manatal
+    - Network connectivity issue
+
+    **Solutions:**
+    - Check API key has update permissions
+    - Wait and retry (rate limits reset)
+    - Check integration status page
+  </Accordion>
+
+  <Accordion title="Webhook not working" icon="webhook">
+    **Possible causes:**
+    - Incorrect webhook URL
+    - Webhook not enabled in Manatal
+    - Firewall blocking requests
+
+    **Solutions:**
+    - Verify webhook URL is correct
+    - Enable webhook events in Manatal
+    - Check Manatal webhook logs
+  </Accordion>
+</AccordionGroup>
+
+### Sync Logs
+
+View detailed sync logs:
+
+1. Go to **Settings** > **Integrations** > **Logs**
+2. Filter by date range
+3. View success/error details
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Keep API Key Secure" icon="key">
+    Never share your API key. Regenerate if compromised.
+  </Card>
+  <Card title="Use Webhooks" icon="bolt">
+    Enable webhooks for real-time candidate processing.
+  </Card>
+  <Card title="Monitor Sync Status" icon="eye">
+    Regularly check sync status for errors.
+  </Card>
+  <Card title="Test After Changes" icon="check">
+    Test connection after any Manatal configuration changes.
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Enable AI Shortlisting" icon="robot" href="/user-guide/jobs">
+    Start processing candidates with AI
+  </Card>
+  <Card title="Configure Thresholds" icon="sliders" href="/admin/tenant-settings">
+    Set up your scoring thresholds
+  </Card>
+</CardGroup>

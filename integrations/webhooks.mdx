@@ -1,0 +1,344 @@
+---
+title: 'Webhook Configuration'
+description: 'Set up real-time event syncing with webhooks'
+icon: 'webhook'
+---
+
+# Webhook Configuration
+
+Webhooks enable real-time updates between your ATS and ShortlistLLM, ensuring candidates are processed immediately when they apply.
+
+## What Are Webhooks?
+
+Webhooks are automated messages sent from your ATS to ShortlistLLM when specific events occur:
+
+```
+Candidate applies → ATS sends webhook → ShortlistLLM processes immediately
+```
+
+Without webhooks, ShortlistLLM polls your ATS periodically (every 5-10 minutes).
+
+## Benefits of Webhooks
+
+<CardGroup cols={3}>
+  <Card title="Real-Time" icon="bolt">
+    Candidates processed within seconds of applying
+  </Card>
+  <Card title="Efficient" icon="gauge">
+    Reduces API calls and server load
+  </Card>
+  <Card title="Accurate" icon="check">
+    No missed updates between sync cycles
+  </Card>
+</CardGroup>
+
+## Setting Up Webhooks
+
+### Step 1: Get Your Webhook URL
+
+<Steps>
+  <Step title="Navigate to Webhooks">
+    In ShortlistLLM, go to **Settings** > **Integrations** > **Webhooks**
+  </Step>
+  <Step title="View Your Endpoint">
+    Your unique webhook URL is displayed:
+    ```
+    https://api.shortlistllm.com/webhooks/tenant/{your-tenant-id}
+    ```
+  </Step>
+  <Step title="Copy the URL">
+    Click the copy button to copy the full URL
+  </Step>
+</Steps>
+
+### Step 2: Get Your Secret Key
+
+Each tenant has a unique webhook secret for verification:
+
+1. In the Webhooks settings, find **Webhook Secret**
+2. Click **Show** to reveal the secret
+3. Copy the secret key
+
+<Warning>
+Keep your webhook secret secure. It's used to verify that webhook requests are genuinely from your ATS.
+</Warning>
+
+### Step 3: Configure in Your ATS
+
+<Tabs>
+  <Tab title="Manatal">
+    1. Go to **Settings** > **Webhooks** in Manatal
+    2. Click **Add Webhook**
+    3. Enter the ShortlistLLM webhook URL
+    4. Select events:
+       - New Candidate
+       - Candidate Updated
+       - Application Created
+    5. Save and enable the webhook
+  </Tab>
+  <Tab title="Greenhouse">
+    1. Go to **Dev Center** > **Webhooks** in Greenhouse
+    2. Click **Create New Webhook**
+    3. Enter:
+       - **Name**: ShortlistLLM
+       - **Endpoint**: Your webhook URL
+       - **Secret Key**: Your webhook secret
+    4. Select events:
+       - application_created
+       - candidate_merged
+       - job_post_updated
+    5. Save and enable
+  </Tab>
+</Tabs>
+
+## Webhook Events
+
+### Supported Events
+
+| Event | Source | Action in ShortlistLLM |
+|-------|--------|----------------------|
+| New Candidate | ATS | Create candidate, queue for processing |
+| Candidate Updated | ATS | Update candidate data, re-process if needed |
+| Application Created | ATS | Link candidate to job, queue for processing |
+| Job Updated | ATS | Refresh job data and ICP |
+| Candidate Moved | ATS | Update pipeline stage |
+
+### Event Payload Example
+
+```json
+{
+  "event": "application_created",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "data": {
+    "candidate_id": "12345",
+    "job_id": "67890",
+    "application_id": "app_abc123",
+    "stage": "Application Review"
+  },
+  "signature": "sha256=abc123..."
+}
+```
+
+## Webhook Security
+
+### Signature Verification
+
+All webhooks are verified using HMAC-SHA256 signatures:
+
+1. Your ATS signs the webhook payload with your secret
+2. ShortlistLLM verifies the signature
+3. Invalid signatures are rejected
+
+### Verification Header
+
+```
+X-Webhook-Signature: sha256=abc123def456...
+```
+
+### How Verification Works
+
+```python
+# Simplified verification logic
+expected = hmac_sha256(webhook_secret, payload)
+received = request.headers['X-Webhook-Signature']
+
+if expected != received:
+    reject_webhook()  # Unauthorized
+else:
+    process_webhook()  # Valid
+```
+
+<Note>
+Signature verification prevents malicious actors from sending fake webhook events to your endpoint.
+</Note>
+
+## Webhook Reliability
+
+### Retry Policy
+
+If ShortlistLLM can't process a webhook, your ATS will retry:
+
+| Attempt | Delay |
+|---------|-------|
+| 1 | Immediate |
+| 2 | 1 minute |
+| 3 | 5 minutes |
+| 4 | 30 minutes |
+| 5 | 2 hours |
+
+After 5 failed attempts, the webhook is marked as failed.
+
+### Idempotency
+
+ShortlistLLM handles duplicate webhooks gracefully:
+
+- Each webhook has a unique event ID
+- Duplicate events are detected and ignored
+- No duplicate processing occurs
+
+## Monitoring Webhooks
+
+### Webhook Dashboard
+
+View webhook activity in **Settings** > **Webhooks** > **Activity**:
+
+- Recent webhook events
+- Success/failure rates
+- Processing times
+- Error details
+
+### Webhook Logs
+
+| Column | Description |
+|--------|-------------|
+| Timestamp | When webhook was received |
+| Event | Type of event |
+| Source | ATS that sent it |
+| Status | Success, Failed, Processing |
+| Duration | Processing time |
+
+### Health Status
+
+The webhook health indicator shows:
+
+| Status | Meaning |
+|--------|---------|
+| Healthy (Green) | Webhooks working normally |
+| Degraded (Yellow) | Some failures, mostly working |
+| Unhealthy (Red) | Many failures, check configuration |
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Webhooks not received" icon="inbox">
+    **Possible causes:**
+    - Webhook not configured in ATS
+    - Incorrect endpoint URL
+    - Webhook disabled
+
+    **Solutions:**
+    1. Verify webhook URL is correct
+    2. Check webhook is enabled in ATS
+    3. Test webhook from ATS dashboard
+    4. Check ATS webhook logs for errors
+  </Accordion>
+
+  <Accordion title="Signature verification failing" icon="shield">
+    **Possible causes:**
+    - Wrong webhook secret
+    - Secret was regenerated
+    - ATS sending wrong signature
+
+    **Solutions:**
+    1. Verify secret matches in both systems
+    2. Regenerate secret and update ATS
+    3. Contact ATS support if issue persists
+  </Accordion>
+
+  <Accordion title="Webhooks timing out" icon="clock">
+    **Possible causes:**
+    - Large payloads
+    - Network issues
+    - Server overload
+
+    **Solutions:**
+    1. Check ShortlistLLM status page
+    2. Webhooks are retried automatically
+    3. Contact support if persistent
+  </Accordion>
+
+  <Accordion title="Duplicate events" icon="clone">
+    **Possible causes:**
+    - ATS retrying successful webhooks
+    - Multiple webhooks configured
+
+    **Solutions:**
+    1. ShortlistLLM handles duplicates automatically
+    2. Check for multiple webhook configurations
+    3. No action needed if data is correct
+  </Accordion>
+</AccordionGroup>
+
+## Testing Webhooks
+
+### Manual Test
+
+Most ATS platforms allow sending test webhooks:
+
+1. Go to webhook settings in your ATS
+2. Find the "Test" or "Send Test" button
+3. Send a test event
+4. Verify it appears in ShortlistLLM webhook logs
+
+### Test Payload
+
+Send a test using curl:
+
+```bash
+curl -X POST https://api.shortlistllm.com/webhooks/tenant/{id} \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Signature: your-signature" \
+  -d '{"event": "test", "timestamp": "2026-02-05T14:30:00Z"}'
+```
+
+## Webhook Management
+
+### Regenerating Secrets
+
+If you need to regenerate your webhook secret:
+
+<Steps>
+  <Step title="Generate New Secret">
+    Go to **Settings** > **Webhooks** and click **Regenerate Secret**
+  </Step>
+  <Step title="Update ATS">
+    Immediately update the secret in your ATS webhook configuration
+  </Step>
+  <Step title="Verify">
+    Send a test webhook to confirm it works
+  </Step>
+</Steps>
+
+<Warning>
+After regenerating the secret, the old secret immediately stops working. Update your ATS configuration right away.
+</Warning>
+
+### Disabling Webhooks
+
+To temporarily disable webhooks:
+
+1. Go to **Settings** > **Webhooks**
+2. Toggle **Webhooks Enabled** to off
+3. ShortlistLLM will fall back to polling
+
+<Note>
+Disabling webhooks doesn't delete your configuration. Re-enable anytime to resume real-time processing.
+</Note>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Always Use HTTPS" icon="lock">
+    Webhook URLs must use HTTPS for security
+  </Card>
+  <Card title="Monitor Regularly" icon="chart-line">
+    Check webhook health weekly
+  </Card>
+  <Card title="Keep Secrets Secure" icon="key">
+    Never share webhook secrets in code or logs
+  </Card>
+  <Card title="Handle Failures" icon="triangle-exclamation">
+    Set up alerts for webhook failures
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Integration Overview" icon="plug" href="/integrations/overview">
+    Learn about all integration options
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/troubleshooting/common-issues">
+    Solve common integration issues
+  </Card>
+</CardGroup>

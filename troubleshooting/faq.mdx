@@ -1,0 +1,345 @@
+---
+title: 'FAQ'
+description: 'Frequently asked questions about ShortlistLLM'
+icon: 'circle-question'
+---
+
+# Frequently Asked Questions
+
+Common questions about ShortlistLLM, organized by topic.
+
+## General Questions
+
+<AccordionGroup>
+  <Accordion title="What is ShortlistLLM?">
+    ShortlistLLM is an AI-powered recruitment platform that automates candidate screening. It connects to your Applicant Tracking System (ATS), analyzes job requirements, scores candidates against those requirements, and automatically shortlists or drops candidates based on configurable thresholds.
+  </Accordion>
+
+  <Accordion title="How accurate is the AI scoring?">
+    AI scoring accuracy depends on several factors:
+
+    - **Job description quality**: More detailed descriptions = better matching
+    - **CV clarity**: Well-structured resumes score more accurately
+    - **Threshold calibration**: Properly set thresholds improve relevance
+
+    In production, customers report 85-95% agreement between AI decisions and human reviewers for clear-cut cases. Edge cases (50-70% scores) benefit from human review.
+
+    **Best practice**: Use AI as a first filter, with human review for final decisions.
+  </Accordion>
+
+  <Accordion title="What ATS systems are supported?">
+    Currently supported:
+    - **Manatal** - Full integration
+    - **Greenhouse** - Full integration
+
+    Coming soon:
+    - Pinpoint
+    - Teamtailor
+    - Lever
+    - SmartRecruiters
+
+    [Contact us](mailto:support@shortlistllm.com) to request support for your ATS.
+  </Accordion>
+
+  <Accordion title="Is my data secure?">
+    Yes. ShortlistLLM implements enterprise-grade security:
+
+    - **Encryption**: AES-256 at rest, TLS 1.3 in transit
+    - **Credential storage**: Secure vault (Locker.io)
+    - **Access control**: Role-based permissions
+    - **Audit logging**: Complete activity tracking
+    - **Compliance**: GDPR-ready, SOC 2 Type II
+
+    See our [Security page](/admin/security) for details.
+  </Accordion>
+
+  <Accordion title="Does AI use demographic data for scoring?">
+    **No**. ShortlistLLM explicitly excludes demographic and protected characteristics from AI scoring:
+
+    - No name-based scoring
+    - No age consideration
+    - No gender analysis
+    - No ethnicity data
+    - No disability status
+    - EEOC data not accessed
+
+    Scoring is based solely on professional qualifications: skills, experience, education, and location match.
+  </Accordion>
+</AccordionGroup>
+
+## Pricing & Plans
+
+<AccordionGroup>
+  <Accordion title="How much does ShortlistLLM cost?">
+    Pricing is based on usage (candidates processed) and features needed. Contact our sales team for current pricing:
+
+    - **Starter**: For small teams
+    - **Professional**: For growing organizations
+    - **Enterprise**: Custom pricing for large organizations
+
+    [Contact sales](mailto:sales@shortlistllm.com) for a quote.
+  </Accordion>
+
+  <Accordion title="Is there a free trial?">
+    Yes! We offer a 14-day free trial with full access to all features. No credit card required to start.
+
+    [Start your trial](http://202.61.230.22:3001/signup)
+  </Accordion>
+
+  <Accordion title="What's the cost per candidate?">
+    The average cost per candidate evaluation is approximately **$0.011**. This includes:
+
+    - CV parsing
+    - AI scoring
+    - Decision generation
+    - ATS sync
+
+    Actual costs may vary based on CV complexity and job requirements.
+  </Accordion>
+</AccordionGroup>
+
+## Processing & Scoring
+
+<AccordionGroup>
+  <Accordion title="How long does candidate processing take?">
+    Average processing time is **~55 seconds** per candidate, which includes:
+
+    - CV retrieval: 5-10 seconds
+    - CV parsing: 10-15 seconds
+    - Job persona matching: 20-30 seconds
+    - Score generation: 5-10 seconds
+
+    Actual times may vary based on CV length and AI provider load.
+  </Accordion>
+
+  <Accordion title="What happens when a candidate is shortlisted?">
+    When AI shortlists a candidate:
+
+    1. **Pipeline Update**: Candidate moves to your shortlisted stage in the ATS
+    2. **AI Note Added**: Detailed reasoning is added to the candidate profile
+    3. **Tags Applied**: Optional tags identify AI-shortlisted candidates
+    4. **Dashboard Updated**: Statistics reflect the new decision
+  </Accordion>
+
+  <Accordion title="What happens when a candidate is dropped?">
+    When AI drops a candidate:
+
+    1. **Pipeline Update**: Candidate moves to rejected/dropped stage
+    2. **Reason Provided**: AI explains why they didn't meet requirements
+    3. **Data Preserved**: Candidate data remains for reporting
+    4. **Reversible**: Manually shortlist if you disagree
+  </Accordion>
+
+  <Accordion title="Can I override AI decisions?">
+    Yes! You can manually override any AI decision:
+
+    1. Open the candidate detail page
+    2. Click **Shortlist** or **Drop** button
+    3. Add optional notes
+    4. Decision syncs to ATS
+
+    Manual overrides are clearly marked in the system for audit purposes.
+  </Accordion>
+
+  <Accordion title="What's an Ideal Candidate Persona (ICP)?">
+    An ICP is an AI-generated profile of the perfect candidate for a job. It's created by analyzing:
+
+    - Job description and requirements
+    - Required vs preferred skills
+    - Experience and education expectations
+    - Location and work arrangement
+
+    The ICP is used to score candidates - the closer they match the ICP, the higher their score.
+  </Accordion>
+
+  <Accordion title="Can I customize scoring weights?">
+    Currently, weights are automatically determined based on job requirements. Custom weight configuration is on our roadmap.
+
+    **Workaround**: Emphasize important requirements in your job description, and the AI will weight them higher.
+  </Accordion>
+</AccordionGroup>
+
+## Integrations
+
+<AccordionGroup>
+  <Accordion title="How often does data sync?">
+    | Data Type | Default Frequency |
+    |-----------|------------------|
+    | Jobs | Every 10 minutes |
+    | Candidates | Every 5 minutes |
+    | Full refresh | Daily at 2 AM |
+    | Webhooks | Real-time |
+
+    With webhooks configured, new candidates are processed within seconds.
+  </Accordion>
+
+  <Accordion title="Do I need webhooks?">
+    Webhooks are **recommended** but not required:
+
+    **With webhooks:**
+    - Real-time candidate processing
+    - Instant updates
+    - Lower API usage
+
+    **Without webhooks:**
+    - Polling-based sync (every 5-10 minutes)
+    - May miss some updates between polls
+    - Still fully functional
+  </Accordion>
+
+  <Accordion title="Can I connect multiple ATS systems?">
+    Yes, enterprise plans support multiple ATS connections. Each job is linked to its source ATS, and candidates are managed within their respective systems.
+
+    [Contact sales](mailto:sales@shortlistllm.com) for multi-ATS setup.
+  </Accordion>
+</AccordionGroup>
+
+## CV Parsing
+
+<AccordionGroup>
+  <Accordion title="What CV formats are supported?">
+    Supported formats:
+    - **PDF** (recommended)
+    - **DOCX**
+    - **DOC**
+    - **TXT**
+    - **RTF**
+
+    **Not supported**: Image-only PDFs without text layer, password-protected files.
+  </Accordion>
+
+  <Accordion title="What if CV parsing fails?">
+    If parsing fails:
+
+    1. Check the CV format is supported
+    2. Verify the file isn't corrupted or password-protected
+    3. For scanned PDFs, use OCR to add text layer
+    4. Upload a different format of the resume
+    5. Contact support if issues persist
+  </Accordion>
+
+  <Accordion title="What information is extracted from CVs?">
+    The parser extracts:
+    - Contact information
+    - Work history (companies, titles, dates, responsibilities)
+    - Education (degrees, institutions, dates)
+    - Skills (technical and soft)
+    - Certifications
+    - Languages
+    - Summary/objective (if present)
+  </Accordion>
+</AccordionGroup>
+
+## Team & Organization
+
+<AccordionGroup>
+  <Accordion title="How many team members can I have?">
+    Team member limits depend on your plan:
+
+    - **Starter**: Up to 5 users
+    - **Professional**: Up to 25 users
+    - **Enterprise**: Unlimited users
+
+    All plans include Admin, Recruiter, and Viewer roles.
+  </Accordion>
+
+  <Accordion title="Can I have multiple organizations?">
+    Yes, a single user can belong to multiple organizations (tenants). Switch between them using the organization selector in the top navigation.
+  </Accordion>
+
+  <Accordion title="How do I transfer ownership?">
+    Organization ownership transfer requires support assistance:
+
+    1. Contact support@shortlistllm.com
+    2. Both current and new owners verify identity
+    3. Support completes the transfer
+
+    This security measure prevents unauthorized ownership changes.
+  </Accordion>
+</AccordionGroup>
+
+## Technical
+
+<AccordionGroup>
+  <Accordion title="Is there an API?">
+    Yes! ShortlistLLM provides a REST API for programmatic access:
+
+    - Authentication (OAuth 2.0)
+    - Jobs management
+    - Candidate operations
+    - Score retrieval
+    - Webhook configuration
+
+    See our [API Reference](/api-reference/introduction) for documentation.
+  </Accordion>
+
+  <Accordion title="What AI models are used?">
+    ShortlistLLM uses a fallback chain of enterprise AI providers:
+
+    1. **Primary**: Azure AI Foundry (GPT-5.1 Nano)
+    2. **Fallback 1**: DeepSeek
+    3. **Fallback 2**: Google Gemini
+
+    This ensures high availability and consistent performance.
+  </Accordion>
+
+  <Accordion title="Where is data stored?">
+    Data is stored in secure cloud infrastructure:
+    - Database: PostgreSQL with encryption
+    - Files: Encrypted cloud storage
+    - Credentials: Locker.io secure vault
+
+    Data residency options available for enterprise customers.
+  </Accordion>
+</AccordionGroup>
+
+## Support
+
+<AccordionGroup>
+  <Accordion title="How do I get help?">
+    Multiple support options:
+
+    1. **Documentation**: You're here! Browse guides and tutorials
+    2. **In-app help**: Click the help icon in the application
+    3. **Email**: support@shortlistllm.com
+    4. **Priority support**: Available for enterprise customers
+  </Accordion>
+
+  <Accordion title="What are support hours?">
+    | Plan | Support Hours |
+    |------|--------------|
+    | Starter | Business hours (9-5 EST) |
+    | Professional | Extended hours (7-9 EST) |
+    | Enterprise | 24/7 support |
+
+    Response times:
+    - Critical: 1 hour
+    - High: 4 hours
+    - Normal: 24 hours
+  </Accordion>
+
+  <Accordion title="How do I report a bug?">
+    To report a bug:
+
+    1. Email support@shortlistllm.com
+    2. Include:
+       - Description of the issue
+       - Steps to reproduce
+       - Screenshots/screen recordings
+       - Browser and OS information
+       - Tenant ID and user email
+
+    We triage all bugs and provide updates on resolution.
+  </Accordion>
+</AccordionGroup>
+
+## Still Have Questions?
+
+<CardGroup cols={2}>
+  <Card title="Contact Support" icon="headset" href="mailto:support@shortlistllm.com">
+    Email our support team
+  </Card>
+  <Card title="Common Issues" icon="wrench" href="/troubleshooting/common-issues">
+    Troubleshooting guides
+  </Card>
+</CardGroup>

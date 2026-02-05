@@ -1,97 +1,110 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: 'Introduction'
+description: 'AI-powered recruitment assistant that automates candidate screening and job matching'
+icon: 'house'
 ---
 
-## Setting up
+# Welcome to ShortlistLLM
 
-Get your documentation site up and running in minutes.
+ShortlistLLM is an AI-powered recruitment platform that automates the candidate screening process. It integrates with your Applicant Tracking System (ATS) to automatically analyze, score, and shortlist job candidates using advanced Large Language Models.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running with ShortlistLLM in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Key Concepts" icon="lightbulb" href="/concepts">
+    Understand how AI scoring and shortlisting works
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Connect Your ATS" icon="plug" href="/integrations/overview">
+    Integrate with Manatal, Greenhouse, and more
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="code" href="/api-reference/introduction">
+    Build custom integrations with our API
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What ShortlistLLM Does
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Syncs with Your ATS">
+    ShortlistLLM connects to your ATS (Manatal, Greenhouse, etc.) and automatically imports jobs and candidates.
+  </Step>
+  <Step title="Analyzes Job Requirements">
+    AI generates an "Ideal Candidate Persona" from each job description, identifying key skills, experience, and qualifications needed.
+  </Step>
+  <Step title="Scores Candidates">
+    Each candidate's CV is parsed and matched against the job requirements. AI provides a match percentage and detailed reasoning.
+  </Step>
+  <Step title="Makes Decisions">
+    Based on configurable thresholds, candidates are automatically shortlisted or dropped, with decisions synced back to your ATS.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Key Features
 
-## Need inspiration?
+<CardGroup cols={3}>
+  <Card title="AI-Powered Scoring" icon="brain">
+    Advanced LLMs analyze CVs and provide accurate match scores with detailed reasoning
+  </Card>
+  <Card title="Multi-ATS Support" icon="arrows-rotate">
+    Connect to Manatal, Greenhouse, Pinpoint, Teamtailor, and more
+  </Card>
+  <Card title="Automated Decisions" icon="robot">
+    Configure thresholds to automatically shortlist or drop candidates
+  </Card>
+  <Card title="Real-Time Sync" icon="bolt">
+    Bi-directional sync keeps your ATS updated with AI decisions and notes
+  </Card>
+  <Card title="Team Collaboration" icon="users">
+    Multi-tenant support with team management and role-based access
+  </Card>
+  <Card title="Detailed Analytics" icon="chart-line">
+    Track processing metrics, costs, and candidate pipeline status
+  </Card>
+</CardGroup>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Production Metrics
+
+ShortlistLLM is battle-tested in production environments:
+
+| Metric | Value |
+|--------|-------|
+| Candidates Processed | 177,000+ |
+| Active Jobs | 250+ |
+| Matches Analyzed | 207,000+ |
+| Avg. Processing Time | ~55 seconds per candidate |
+| Cost per Evaluation | ~$0.011 |
+
+## How Scoring Works
+
+Candidates are scored across four dimensions:
+
+1. **Skills Match** - How well candidate skills align with job requirements
+2. **Experience Match** - Years and relevance of work experience
+3. **Education Match** - Degree level and field alignment
+4. **Location Match** - Geographic compatibility (remote, hybrid, on-site)
+
+Each dimension is scored 0-100%, then combined for an overall match percentage.
+
+### Decision Thresholds
+
+| Score | Decision | What Happens |
+|-------|----------|--------------|
+| 80%+ | Shortlisted (Priority) | Exceptional fit - tagged for immediate review |
+| 50-79% | Shortlisted (Review) | Good fit - moved to review stage |
+| Below 50% | Dropped | Not suitable - rejected with AI reasoning |
+
+<Note>
+Thresholds are fully customizable per organization. Configure them in Settings to match your hiring standards.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start Guide" icon="play" href="/quickstart">
+    Set up ShortlistLLM and process your first candidates
+  </Card>
+  <Card title="Dashboard Overview" icon="gauge" href="/user-guide/dashboard">
+    Learn about the analytics dashboard
+  </Card>
+</CardGroup>

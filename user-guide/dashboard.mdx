@@ -1,0 +1,145 @@
+---
+title: 'Dashboard'
+description: 'Monitor your recruitment pipeline with real-time analytics'
+icon: 'gauge'
+---
+
+# Dashboard Overview
+
+The Dashboard provides a real-time view of your AI-powered recruitment pipeline, including processing metrics, candidate statistics, and system health.
+
+## Key Metrics
+
+The dashboard displays several important metrics at a glance:
+
+<CardGroup cols={4}>
+  <Card title="Total Candidates" icon="users">
+    Total number of candidates processed across all jobs
+  </Card>
+  <Card title="Active Jobs" icon="briefcase">
+    Jobs with AI shortlisting enabled
+  </Card>
+  <Card title="In Queue" icon="clock">
+    Candidates waiting to be processed
+  </Card>
+  <Card title="Processed Today" icon="check">
+    Candidates scored in the last 24 hours
+  </Card>
+</CardGroup>
+
+## Statistics Overview
+
+### Processing Statistics
+
+| Metric | Description |
+|--------|-------------|
+| Total Candidates | All candidates synced from your ATS |
+| Total Jobs | All job postings from your ATS |
+| Total Matches | Job-candidate application pairs |
+| Processing Speed | Average time per candidate evaluation |
+| Cost per Evaluation | Average AI cost per candidate |
+
+### Pipeline Breakdown
+
+The dashboard shows the distribution of candidates across pipeline stages:
+
+- **In Queue** - Awaiting AI processing
+- **Processing** - Currently being analyzed
+- **Shortlisted** - Passed AI screening (includes Priority and Review)
+- **Dropped** - Did not meet threshold requirements
+- **Synced** - Decisions pushed back to ATS
+
+## Activity Feed
+
+The activity feed shows recent events in your pipeline:
+
+- New candidates added
+- AI scoring completed
+- Decisions synced to ATS
+- Jobs enabled/disabled
+- Team member actions
+
+<Tip>
+Click on any activity item to see full details and navigate to the related job or candidate.
+</Tip>
+
+## Queue Status
+
+Monitor the health of your processing queue:
+
+### Queue Metrics
+
+| Status | Meaning |
+|--------|---------|
+| Healthy | Queue is processing normally |
+| Backlog | More candidates than usual waiting |
+| Stalled | Processing has stopped (requires attention) |
+
+### Processing Indicators
+
+- **Queue Depth** - Number of candidates waiting
+- **Processing Rate** - Candidates processed per hour
+- **Average Wait Time** - Time from queue entry to processing
+
+<Warning>
+If you see a "Stalled" status, check the Troubleshooting guide or contact support.
+</Warning>
+
+## Job Status Summary
+
+View a summary of all jobs with AI shortlisting:
+
+| Status | Description |
+|--------|-------------|
+| Active | Job is actively processing candidates |
+| Idle | Job enabled but no new candidates |
+| Disabled | AI shortlisting turned off |
+
+### Quick Actions
+
+From the dashboard, you can:
+
+- Click a job to view its candidates
+- Enable/disable shortlisting for any job
+- Trigger a manual sync with your ATS
+- Refresh job personas
+
+## Cost Tracking
+
+Monitor your AI usage costs:
+
+- **Daily Cost** - AI spending for current day
+- **Monthly Cost** - Running total for the month
+- **Cost per Candidate** - Average evaluation cost
+- **Cost by Job** - Breakdown by job posting
+
+<Note>
+Costs are calculated based on actual AI API usage including CV parsing, persona generation, and candidate matching.
+</Note>
+
+## Filtering and Date Ranges
+
+Filter dashboard data by:
+
+- **Date Range** - Last 24h, 7 days, 30 days, custom
+- **Job** - Specific job or all jobs
+- **Status** - Filter by candidate decision status
+
+## Refreshing Data
+
+Dashboard data updates automatically every 30 seconds. You can also:
+
+- Click the **Refresh** button for immediate update
+- Pull down on mobile to refresh
+- Use keyboard shortcut `R` to refresh
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Managing Jobs" icon="briefcase" href="/user-guide/jobs">
+    Learn how to manage jobs and enable AI shortlisting
+  </Card>
+  <Card title="Candidate Evaluation" icon="user-check" href="/user-guide/candidates">
+    View and manage AI-scored candidates
+  </Card>
+</CardGroup>

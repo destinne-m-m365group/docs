@@ -1,0 +1,215 @@
+---
+title: 'Integration Overview'
+description: 'Connect ShortlistLLM to your Applicant Tracking System'
+icon: 'plug'
+---
+
+# ATS Integration Overview
+
+ShortlistLLM connects to your Applicant Tracking System (ATS) to automatically sync jobs, candidates, and push AI decisions back to your hiring pipeline.
+
+## Supported ATS Platforms
+
+<CardGroup cols={2}>
+  <Card title="Manatal" icon="check" href="/integrations/manatal">
+    Full support with bi-directional sync
+  </Card>
+  <Card title="Greenhouse" icon="check" href="/integrations/greenhouse">
+    Full support with webhook integration
+  </Card>
+  <Card title="Pinpoint" icon="clock">
+    Coming soon
+  </Card>
+  <Card title="Teamtailor" icon="clock">
+    Coming soon
+  </Card>
+</CardGroup>
+
+## How Integration Works
+
+### Data Flow
+
+```
+Your ATS ←→ ShortlistLLM
+
+Inbound (ATS → ShortlistLLM):
+• Jobs (titles, descriptions, requirements)
+• Candidates (profiles, CVs, applications)
+• Pipeline stages
+
+Outbound (ShortlistLLM → ATS):
+• AI decisions (shortlist/drop)
+• AI notes and reasoning
+• Candidate tags
+```
+
+### Sync Architecture
+
+<Steps>
+  <Step title="Initial Sync">
+    When you connect your ATS, ShortlistLLM imports all active jobs and recent candidates
+  </Step>
+  <Step title="Continuous Sync">
+    New jobs and candidates are synced automatically every 5-10 minutes
+  </Step>
+  <Step title="Real-Time Updates">
+    With webhooks configured, updates happen instantly when candidates apply
+  </Step>
+  <Step title="Decision Sync">
+    AI decisions and notes are pushed back to your ATS automatically
+  </Step>
+</Steps>
+
+## Integration Requirements
+
+### API Credentials
+
+To connect your ATS, you'll need:
+
+| Requirement | Description |
+|-------------|-------------|
+| API Key | Authentication token from your ATS |
+| API Permissions | Read access to jobs and candidates, write access for updates |
+| Admin Access | You may need admin privileges to generate API keys |
+
+### Network Requirements
+
+- ShortlistLLM servers must be able to reach your ATS API
+- Webhooks require your ATS to reach ShortlistLLM's webhook endpoints
+- All communication uses HTTPS encryption
+
+## Setting Up Integration
+
+### General Steps
+
+<Steps>
+  <Step title="Get API Credentials">
+    Generate an API key from your ATS settings
+  </Step>
+  <Step title="Configure in ShortlistLLM">
+    Go to Settings > Integrations and enter your credentials
+  </Step>
+  <Step title="Test Connection">
+    Click "Test Connection" to verify the setup
+  </Step>
+  <Step title="Initial Sync">
+    Wait for jobs and candidates to sync (may take a few minutes)
+  </Step>
+  <Step title="Configure Webhooks (Optional)">
+    Set up webhooks for real-time updates
+  </Step>
+</Steps>
+
+<Note>
+See the specific integration guide for your ATS for detailed instructions.
+</Note>
+
+## Sync Frequency
+
+| Sync Type | Frequency | Data |
+|-----------|-----------|------|
+| Jobs | Every 10 minutes | New and updated jobs |
+| Candidates | Every 5 minutes | New applications |
+| Full Sync | Daily at 2 AM | Complete data refresh |
+| Webhook | Real-time | Immediate updates |
+
+### Manual Sync
+
+Trigger a sync manually at any time:
+
+1. Go to Settings > Integrations
+2. Click **Sync Now**
+3. Wait for sync to complete
+4. Check the sync log for results
+
+## Data Mapping
+
+### Job Data
+
+| ATS Field | ShortlistLLM Field |
+|-----------|-------------------|
+| Job Title | Position Name |
+| Description | Job Description |
+| Location | Location |
+| Status | Job Status |
+| Created Date | Created At |
+
+### Candidate Data
+
+| ATS Field | ShortlistLLM Field |
+|-----------|-------------------|
+| Name | Full Name |
+| Email | Email |
+| Phone | Phone |
+| Resume | CV/Resume |
+| Applied Position | Job Application |
+
+### Pipeline Stages
+
+Each ATS uses different stage names. ShortlistLLM maps them:
+
+| ShortlistLLM | Manatal | Greenhouse |
+|--------------|---------|------------|
+| New | "New Candidates" | "Application Review" |
+| In Queue | "In Review" | "Preliminary Screen" |
+| Shortlisted | "Shortlisted" | "Phone Interview" |
+| Dropped | "Rejected" | "Rejected" |
+
+## Security
+
+### Credential Storage
+
+- All API keys are encrypted using AES-256
+- Credentials are stored in our secure vault (Locker.io)
+- Keys are never logged or exposed
+
+### Data Protection
+
+- All API calls use HTTPS/TLS 1.3
+- Data is encrypted at rest and in transit
+- Regular security audits and penetration testing
+
+<Warning>
+Never share your API keys. If you suspect a key is compromised, regenerate it immediately in your ATS settings.
+</Warning>
+
+## Troubleshooting
+
+### Connection Issues
+
+| Issue | Solution |
+|-------|----------|
+| Invalid API Key | Verify key is correct and not expired |
+| Permission Denied | Check API key has required permissions |
+| Timeout | Check ATS service status |
+| Rate Limited | Wait and retry, or contact ATS support |
+
+### Sync Issues
+
+| Issue | Solution |
+|-------|----------|
+| Jobs not syncing | Check API permissions for job access |
+| Candidates missing | Verify candidate is in an active pipeline |
+| Updates not reflected | Trigger manual sync |
+| Duplicates | Check for duplicate records in ATS |
+
+<Card title="Full Troubleshooting Guide" icon="wrench" href="/troubleshooting/common-issues">
+  See detailed solutions for common integration issues
+</Card>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Manatal Setup" icon="m" href="/integrations/manatal">
+    Connect your Manatal account
+  </Card>
+  <Card title="Greenhouse Setup" icon="leaf" href="/integrations/greenhouse">
+    Connect your Greenhouse account
+  </Card>
+  <Card title="Webhook Configuration" icon="webhook" href="/integrations/webhooks">
+    Set up real-time updates
+  </Card>
+  <Card title="Security Guide" icon="shield" href="/admin/security">
+    Learn about our security measures
+  </Card>
+</CardGroup>

@@ -1,0 +1,285 @@
+---
+title: 'Team Management'
+description: 'Invite and manage team members in your organization'
+icon: 'users'
+---
+
+# Team Management
+
+Manage your organization's team members, invite new users, and control access permissions.
+
+## Team Overview
+
+View all members of your organization:
+
+### Team List
+
+| Column | Description |
+|--------|-------------|
+| Name | Team member's full name |
+| Email | Account email address |
+| Role | Permission level |
+| Status | Active, Pending, or Inactive |
+| Joined | Date they joined the organization |
+| Last Active | Last login timestamp |
+
+## User Roles
+
+ShortlistLLM supports different permission levels:
+
+### Available Roles
+
+<AccordionGroup>
+  <Accordion title="Admin" icon="crown">
+    Full access to all features and settings.
+
+    **Permissions:**
+    - View and manage all jobs and candidates
+    - Configure ATS integrations
+    - Manage team members
+    - Access billing and tenant settings
+    - View all analytics and reports
+  </Accordion>
+
+  <Accordion title="Recruiter" icon="user-tie">
+    Standard access for recruiting team members.
+
+    **Permissions:**
+    - View and manage assigned jobs
+    - View and evaluate candidates
+    - Enable/disable AI shortlisting
+    - Cannot manage integrations or team
+    - Cannot access billing settings
+  </Accordion>
+
+  <Accordion title="Viewer" icon="eye">
+    Read-only access to review data.
+
+    **Permissions:**
+    - View jobs and candidates
+    - View AI scores and decisions
+    - Cannot make changes or overrides
+    - Cannot access settings
+  </Accordion>
+</AccordionGroup>
+
+## Inviting Team Members
+
+### Send Invitations
+
+<Steps>
+  <Step title="Open Team Settings">
+    Go to **Settings** > **Team**
+  </Step>
+  <Step title="Click Invite">
+    Click the **Invite Team Member** button
+  </Step>
+  <Step title="Enter Details">
+    Fill in:
+    - Email address
+    - Role (Admin, Recruiter, or Viewer)
+    - Optional: Personal message
+  </Step>
+  <Step title="Send Invitation">
+    Click **Send Invitation**
+  </Step>
+</Steps>
+
+### Bulk Invitations
+
+Invite multiple people at once:
+
+1. Click **Bulk Invite**
+2. Enter email addresses (one per line or comma-separated)
+3. Select role for all invitees
+4. Click **Send All Invitations**
+
+<Tip>
+For organizations with email domain mapping, users with matching email domains can join automatically without an invitation.
+</Tip>
+
+## Managing Invitations
+
+### Pending Invitations
+
+View outstanding invitations:
+
+| Status | Meaning | Action |
+|--------|---------|--------|
+| Pending | Invitation sent, not yet accepted | Resend or cancel |
+| Expired | Invitation link expired (7 days) | Resend |
+| Accepted | User has joined | N/A |
+
+### Resending Invitations
+
+If an invitation wasn't received:
+
+1. Find the pending invitation
+2. Click **Resend**
+3. A new invitation email is sent
+
+### Canceling Invitations
+
+To revoke a pending invitation:
+
+1. Find the pending invitation
+2. Click **Cancel**
+3. The invitation link becomes invalid
+
+## Managing Existing Members
+
+### Changing Roles
+
+To change a team member's role:
+
+<Steps>
+  <Step title="Find Member">
+    Go to **Settings** > **Team** and find the user
+  </Step>
+  <Step title="Edit Role">
+    Click the **Edit** button or role dropdown
+  </Step>
+  <Step title="Select New Role">
+    Choose the new role from the dropdown
+  </Step>
+  <Step title="Confirm">
+    Click **Save Changes**
+  </Step>
+</Steps>
+
+<Warning>
+You cannot change your own role. Another admin must make the change.
+</Warning>
+
+### Deactivating Members
+
+To remove access without deleting the account:
+
+1. Find the team member
+2. Click **Deactivate**
+3. Confirm the action
+
+Deactivated users:
+- Cannot log in
+- Retain their data and history
+- Can be reactivated later
+
+### Removing Members
+
+To permanently remove a team member:
+
+1. Find the team member
+2. Click **Remove**
+3. Type "REMOVE" to confirm
+4. Click **Permanently Remove**
+
+<Warning>
+Removing a member is permanent. Their activity history is retained for audit purposes, but they lose all access.
+</Warning>
+
+## Ownership Transfer
+
+If the organization owner needs to change:
+
+<Steps>
+  <Step title="Contact Support">
+    Only support can transfer ownership for security
+  </Step>
+  <Step title="Verify Identity">
+    Both current and new owners must verify identity
+  </Step>
+  <Step title="Confirm Transfer">
+    Ownership is transferred to the new admin
+  </Step>
+</Steps>
+
+<Note>
+There must always be at least one admin in the organization.
+</Note>
+
+## Team Activity
+
+### Activity Log
+
+View team member actions:
+
+1. Go to **Settings** > **Activity Log**
+2. Filter by team member
+3. View actions taken
+
+### Tracked Activities
+
+| Activity | Description |
+|----------|-------------|
+| Login | User logged into the system |
+| Job Enabled | User enabled AI shortlisting |
+| Candidate Override | User manually shortlisted/dropped |
+| Settings Changed | User modified settings |
+| Integration Updated | User changed ATS config |
+
+## Email Domain Mapping
+
+Automatically assign new users to your organization:
+
+### Setting Up Domain Mapping
+
+<Steps>
+  <Step title="Open Domain Settings">
+    Go to **Settings** > **Tenant Settings** > **Email Domains**
+  </Step>
+  <Step title="Add Domain">
+    Enter your company email domain (e.g., "company.com")
+  </Step>
+  <Step title="Verify Ownership">
+    Verify domain ownership via DNS or email verification
+  </Step>
+  <Step title="Set Default Role">
+    Choose the default role for auto-joined users
+  </Step>
+</Steps>
+
+### How It Works
+
+When a user signs up with a mapped email domain:
+
+1. System recognizes the domain
+2. User is automatically added to your organization
+3. User receives the default role
+4. Admin is notified of new member
+
+### Domain Verification
+
+Verify your domain to prevent unauthorized mapping:
+
+| Method | Steps |
+|--------|-------|
+| DNS TXT | Add a TXT record to your domain's DNS |
+| Email | Receive verification at admin@yourdomain.com |
+
+## Security Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Regular Audits" icon="clipboard-check">
+    Review team members quarterly and remove inactive users
+  </Card>
+  <Card title="Principle of Least Privilege" icon="shield">
+    Assign the minimum role needed for each user's job
+  </Card>
+  <Card title="Prompt Removal" icon="user-minus">
+    Remove access immediately when employees leave
+  </Card>
+  <Card title="Monitor Activity" icon="eye">
+    Regularly review the activity log for unusual actions
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Tenant Settings" icon="building" href="/admin/tenant-settings">
+    Configure organization-wide settings
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/admin/security">
+    Review security and compliance
+  </Card>
+</CardGroup>

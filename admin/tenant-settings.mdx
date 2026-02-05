@@ -1,0 +1,278 @@
+---
+title: 'Tenant Settings'
+description: 'Configure organization-wide settings and preferences'
+icon: 'building'
+---
+
+# Tenant Settings
+
+Tenant settings control organization-wide configurations, including AI scoring thresholds, branding, and default preferences.
+
+## Organization Profile
+
+### Basic Information
+
+| Field | Description |
+|-------|-------------|
+| Organization Name | Your company or team name |
+| Slug | URL-friendly identifier (auto-generated) |
+| Website | Company website URL |
+| Company Size | Number of employees |
+| Industry | Primary industry vertical |
+
+### Contact Information
+
+| Field | Description |
+|-------|-------------|
+| Address | Street address |
+| City | City name |
+| State/Province | State or province |
+| Country | Country |
+| Phone | Main contact number |
+
+### Branding
+
+Customize your ShortlistLLM experience:
+
+- **Logo**: Upload your company logo (displayed in UI)
+- **Primary Color**: Brand color for UI accents
+
+<Tip>
+Branding helps team members identify the correct organization when working with multiple tenants.
+</Tip>
+
+## AI Scoring Thresholds
+
+Configure the decision thresholds for AI scoring:
+
+### Threshold Configuration
+
+<Steps>
+  <Step title="Navigate to Thresholds">
+    Go to **Settings** > **Tenant Settings** > **Scoring Thresholds**
+  </Step>
+  <Step title="Adjust Shortlist 1">
+    Set the minimum score for **Priority Shortlist** (default: 80%)
+  </Step>
+  <Step title="Adjust Shortlist 2">
+    Set the minimum score for **Standard Shortlist** (default: 50%)
+  </Step>
+  <Step title="Save Changes">
+    Click **Save** - changes apply to new evaluations
+  </Step>
+</Steps>
+
+### Understanding Thresholds
+
+```
+Score >= Shortlist 1 threshold → Priority Shortlist (exceptional fit)
+Score >= Shortlist 2 threshold → Standard Shortlist (good fit)
+Score < Shortlist 2 threshold  → Dropped (not suitable)
+```
+
+### Threshold Recommendations
+
+| Scenario | Shortlist 1 | Shortlist 2 | Notes |
+|----------|-------------|-------------|-------|
+| Default | 80% | 50% | Balanced approach |
+| High Volume Hiring | 75% | 40% | More candidates for review |
+| Specialized Roles | 85% | 60% | Stricter filtering |
+| Entry Level | 70% | 45% | Focus on potential |
+| Executive Search | 80% | 55% | Quality over quantity |
+
+<Note>
+Threshold changes only affect new candidate evaluations. Existing scores remain unchanged unless you reprocess candidates.
+</Note>
+
+### Impact Analysis
+
+Before changing thresholds, view the impact:
+
+1. Click **Preview Impact**
+2. See how many existing candidates would be affected
+3. Decide whether to reprocess affected candidates
+
+## Email Domain Mapping
+
+### Purpose
+
+Map email domains to automatically assign users to your organization when they sign up.
+
+### Adding Domains
+
+<Steps>
+  <Step title="Add Domain">
+    Enter your company email domain (e.g., "acme.com")
+  </Step>
+  <Step title="Verify Ownership">
+    Complete domain verification (DNS or email)
+  </Step>
+  <Step title="Set as Primary">
+    Optionally mark as primary domain
+  </Step>
+</Steps>
+
+### Domain Settings
+
+| Setting | Description |
+|---------|-------------|
+| Domain | The email domain (e.g., company.com) |
+| Primary | Main domain for the organization |
+| Verified | Whether ownership is confirmed |
+| Auto-Join | Enable automatic user assignment |
+| Default Role | Role assigned to auto-joined users |
+
+### Multiple Domains
+
+Organizations can have multiple mapped domains:
+
+- Main company domain (company.com)
+- Subsidiaries (subsidiary.company.com)
+- Regional domains (company.co.uk)
+
+## Default Preferences
+
+### Processing Defaults
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| Auto-Enable Jobs | Off | Automatically enable AI for new jobs |
+| Process Existing | Off | Process existing candidates when enabling |
+| Sync Notes | On | Add AI notes to ATS |
+| Apply Tags | On | Tag candidates with AI decisions |
+
+### Notification Defaults
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| Daily Summary | On | Send daily digest email |
+| Processing Alerts | Off | Alert on batch completion |
+| Error Notifications | On | Alert on sync/processing errors |
+
+## Data Retention
+
+### Retention Settings
+
+Configure how long data is retained:
+
+| Data Type | Default | Options |
+|-----------|---------|---------|
+| AI Scores | Forever | Forever, 1y, 2y, 5y |
+| Activity Logs | 2 years | 6mo, 1y, 2y, 5y |
+| Sync Logs | 90 days | 30d, 60d, 90d, 1y |
+
+<Warning>
+Shorter retention periods may affect compliance requirements. Consult with your legal team before changing.
+</Warning>
+
+### Data Export
+
+Export your organization's data:
+
+1. Go to **Settings** > **Data Management**
+2. Click **Export All Data**
+3. Select format (JSON or CSV)
+4. Receive download link via email
+
+## API Access
+
+### API Key Management
+
+If your plan includes API access:
+
+| Action | Description |
+|--------|-------------|
+| View Key | See your API key (masked) |
+| Regenerate | Create a new API key |
+| Revoke | Disable current key |
+
+### API Rate Limits
+
+| Plan | Rate Limit |
+|------|------------|
+| Starter | 100 requests/minute |
+| Professional | 500 requests/minute |
+| Enterprise | Custom |
+
+## Billing Information
+
+<Note>
+Billing settings are only visible to organization admins.
+</Note>
+
+### Current Plan
+
+View your subscription details:
+
+- Plan name and tier
+- Billing cycle (monthly/annual)
+- Usage metrics
+- Next billing date
+
+### Usage
+
+Track your usage:
+
+| Metric | Description |
+|--------|-------------|
+| Candidates Processed | Total AI evaluations this period |
+| Jobs Enabled | Active jobs with AI |
+| Team Members | Current user count |
+| API Calls | API requests this period |
+
+## Danger Zone
+
+### Deleting the Organization
+
+<Warning>
+Organization deletion is permanent and cannot be undone. All data will be permanently erased.
+</Warning>
+
+To delete your organization:
+
+<Steps>
+  <Step title="Remove All Members">
+    Remove or transfer all team members except yourself
+  </Step>
+  <Step title="Export Data">
+    Download any data you need to keep
+  </Step>
+  <Step title="Initiate Deletion">
+    Go to **Danger Zone** and click **Delete Organization**
+  </Step>
+  <Step title="Confirm">
+    Type your organization name to confirm
+  </Step>
+  <Step title="Final Confirmation">
+    Enter your password and click **Permanently Delete**
+  </Step>
+</Steps>
+
+## Audit Trail
+
+All tenant setting changes are logged:
+
+| Field | Description |
+|-------|-------------|
+| Timestamp | When the change occurred |
+| User | Who made the change |
+| Setting | What was changed |
+| Old Value | Previous value |
+| New Value | New value |
+
+View the audit trail:
+
+1. Go to **Settings** > **Tenant Settings**
+2. Click **View Audit Log**
+3. Filter by date range or setting type
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Team Management" icon="users" href="/admin/team">
+    Manage team members and permissions
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/admin/security">
+    Review security configurations
+  </Card>
+</CardGroup>

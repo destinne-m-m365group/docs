@@ -1,0 +1,252 @@
+---
+title: 'Candidate Evaluation'
+description: 'Review AI-scored candidates and manage shortlisting decisions'
+icon: 'user-check'
+---
+
+# Candidate Evaluation
+
+The Candidates page allows you to view AI-scored candidates, review detailed analysis, and manage shortlisting decisions.
+
+## Candidates List
+
+View all candidates across your jobs or filter by specific positions:
+
+### Candidate Information
+
+Each candidate card shows:
+
+- **Name** - Candidate's full name
+- **Email** - Contact email
+- **Applied For** - Job position(s)
+- **Match Score** - AI-generated percentage
+- **Decision** - Shortlisted, Dropped, or Pending
+- **Status** - Processing stage
+
+### Score Indicators
+
+| Score Range | Color | Meaning |
+|-------------|-------|---------|
+| 80-100% | Green | Excellent match - Priority shortlist |
+| 50-79% | Yellow | Good match - Standard shortlist |
+| 0-49% | Red | Poor match - Dropped |
+
+## Viewing Candidate Details
+
+Click on any candidate to see their full profile:
+
+### Profile Tab
+
+Basic candidate information:
+
+- Contact details
+- Current location
+- Profile picture (if available)
+- Resume/CV download link
+
+### AI Analysis Tab
+
+Detailed AI scoring breakdown:
+
+<AccordionGroup>
+  <Accordion title="Overall Score" icon="chart-pie">
+    The combined match percentage with explanation of how it was calculated.
+  </Accordion>
+
+  <Accordion title="Skills Match" icon="code">
+    - Matched skills found in CV
+    - Missing required skills
+    - Related/transferable skills
+    - Skill proficiency assessment
+  </Accordion>
+
+  <Accordion title="Experience Match" icon="briefcase">
+    - Years of relevant experience
+    - Industry alignment
+    - Role progression
+    - Key achievements
+  </Accordion>
+
+  <Accordion title="Education Match" icon="graduation-cap">
+    - Degree level assessment
+    - Field of study relevance
+    - Certifications found
+    - Additional training
+  </Accordion>
+
+  <Accordion title="Location Match" icon="location-dot">
+    - Geographic compatibility
+    - Remote work indicators
+    - Relocation willingness
+    - Time zone alignment
+  </Accordion>
+</AccordionGroup>
+
+### CV Data Tab
+
+Parsed resume information:
+
+- **Summary** - AI-generated candidate summary
+- **Work History** - Extracted employment history
+- **Education** - Degrees and certifications
+- **Skills** - Identified technical and soft skills
+
+### Activity Tab
+
+Timeline of candidate events:
+
+- When candidate was added
+- AI processing timestamps
+- Decision changes
+- ATS sync status
+
+## AI Reasoning
+
+Each scoring decision includes AI-generated reasoning:
+
+```
+Match Score: 75%
+
+The candidate demonstrates strong alignment with the position requirements:
+
+Strengths:
+- 5+ years experience in software development (exceeds requirement)
+- Proficient in Python, JavaScript, and React (all required skills)
+- Bachelor's degree in Computer Science
+
+Areas of Concern:
+- No experience with Kubernetes (preferred skill)
+- Location requires relocation consideration
+
+Recommendation: Shortlist for further review
+```
+
+## Manual Actions
+
+Override AI decisions when needed:
+
+### Shortlist Candidate
+
+Move a candidate to shortlisted status:
+
+1. Open candidate details
+2. Click **Shortlist** button
+3. Add optional notes
+4. Decision syncs to ATS
+
+### Drop Candidate
+
+Reject a candidate:
+
+1. Open candidate details
+2. Click **Drop** button
+3. Select reason (optional)
+4. Decision syncs to ATS
+
+<Note>
+Manual decisions override AI recommendations and are clearly marked in the system.
+</Note>
+
+### Reprocess Candidate
+
+Re-run AI analysis:
+
+1. Click **Reprocess** on candidate card
+2. CV is re-parsed and re-scored
+3. New score replaces previous
+
+<Tip>
+Reprocess candidates after uploading an updated CV or refreshing the job persona.
+</Tip>
+
+## Filtering Candidates
+
+### Quick Filters
+
+- **All** - Show all candidates
+- **Shortlisted** - Only shortlisted candidates
+- **Dropped** - Only dropped candidates
+- **In Queue** - Awaiting processing
+- **Pending Review** - Scored but not synced
+
+### Filter by Score
+
+Use the score slider to filter by match percentage:
+
+- Minimum score threshold
+- Maximum score threshold
+- Specific score ranges
+
+### Filter by Job
+
+Select specific jobs to see their candidates:
+
+- Single job selection
+- Multiple job selection
+- All jobs (default)
+
+## Sorting Candidates
+
+| Sort Option | Description |
+|-------------|-------------|
+| Highest Score | Best matches first |
+| Lowest Score | Poorest matches first |
+| Newest First | Most recently added |
+| Name A-Z | Alphabetical order |
+
+## Bulk Actions
+
+Select multiple candidates for bulk operations:
+
+<Steps>
+  <Step title="Select Candidates">
+    Use checkboxes to select multiple candidates
+  </Step>
+  <Step title="Choose Action">
+    Click the bulk action dropdown
+  </Step>
+  <Step title="Confirm">
+    Review selection and confirm action
+  </Step>
+</Steps>
+
+Available bulk actions:
+
+- **Shortlist Selected** - Move all to shortlisted
+- **Drop Selected** - Reject all selected
+- **Reprocess Selected** - Re-run AI analysis
+- **Export Selected** - Download as CSV
+
+## Sync Status
+
+Track when decisions are synced to your ATS:
+
+| Status | Meaning |
+|--------|---------|
+| Synced | Decision pushed to ATS |
+| Pending | Waiting to sync |
+| Failed | Sync error (will retry) |
+
+<Warning>
+If sync fails repeatedly, check your ATS connection in Settings.
+</Warning>
+
+## Candidate Search
+
+Search for candidates by:
+
+- Name
+- Email
+- Skills (from parsed CV)
+- Job title
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="AI Scoring Details" icon="brain" href="/user-guide/ai-scoring">
+    Deep dive into how AI scoring works
+  </Card>
+  <Card title="Settings" icon="gear" href="/user-guide/settings">
+    Configure your preferences
+  </Card>
+</CardGroup>

@@ -1,33 +1,225 @@
 ---
-title: 'Introduction'
-description: 'Example section for showcasing API endpoints'
+title: 'API Introduction'
+description: 'Getting started with the ShortlistLLM API'
+icon: 'code'
 ---
 
-<Note>
-  If you're not looking to build API reference documentation, you can delete
-  this section by removing the api-reference folder.
-</Note>
+# API Introduction
 
-## Welcome
+The ShortlistLLM API allows you to programmatically interact with the platform, enabling custom integrations and automated workflows.
 
-There are two ways to build API documentation: [OpenAPI](https://mintlify.com/docs/api-playground/openapi/setup) and [MDX components](https://mintlify.com/docs/api-playground/mdx/configuration). For the starter kit, we are using the following OpenAPI specification.
+## Base URL
 
-<Card
-  title="Plant Store Endpoints"
-  icon="leaf"
-  href="https://github.com/mintlify/starter/blob/main/api-reference/openapi.json"
->
-  View the OpenAPI specification file
-</Card>
+All API requests should be made to:
+
+```
+https://api.shortlistllm.com/v1
+```
+
+Or for the production server:
+
+```
+http://202.61.230.22:8004
+```
 
 ## Authentication
 
-All API endpoints are authenticated using Bearer tokens and picked up from the specification file.
+The API uses JWT (JSON Web Token) bearer authentication.
+
+### Obtaining a Token
+
+First, authenticate to receive an access token:
+
+```bash
+curl -X POST http://202.61.230.22:8004/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "your@email.com",
+    "password": "your-password"
+  }'
+```
+
+**Response:**
 
 ```json
-"security": [
-  {
-    "bearerAuth": []
-  }
-]
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 1800
+}
 ```
+
+### Using the Token
+
+Include the token in the Authorization header:
+
+```bash
+curl -X GET http://202.61.230.22:8004/jobs \
+  -H "Authorization: Bearer your-access-token"
+```
+
+### Token Expiry
+
+| Token Type | Expiry |
+|------------|--------|
+| Access Token | 30 minutes |
+| Refresh Token | 7 days |
+
+Use the refresh token endpoint to obtain new access tokens without re-authenticating.
+
+## Request Format
+
+### Content Type
+
+All requests with a body should use JSON:
+
+```
+Content-Type: application/json
+```
+
+### Request Example
+
+```bash
+curl -X POST http://202.61.230.22:8004/jobs/{id}/enable-shortlisting \
+  -H "Authorization: Bearer your-token" \
+  -H "Content-Type: application/json"
+```
+
+## Response Format
+
+All responses are JSON:
+
+```json
+{
+  "data": { ... },
+  "message": "Success",
+  "status": "ok"
+}
+```
+
+### Pagination
+
+List endpoints support pagination:
+
+```bash
+GET /jobs?page=1&per_page=20
+```
+
+**Response includes:**
+
+```json
+{
+  "data": [...],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 150,
+    "total_pages": 8
+  }
+}
+```
+
+## Error Handling
+
+### Error Response Format
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid email format",
+    "details": {
+      "field": "email",
+      "reason": "Must be a valid email address"
+    }
+  }
+}
+```
+
+### HTTP Status Codes
+
+| Code | Meaning |
+|------|---------|
+| 200 | Success |
+| 201 | Created |
+| 400 | Bad Request - Invalid parameters |
+| 401 | Unauthorized - Invalid or missing token |
+| 403 | Forbidden - Insufficient permissions |
+| 404 | Not Found - Resource doesn't exist |
+| 422 | Validation Error - Invalid data |
+| 429 | Rate Limited - Too many requests |
+| 500 | Server Error - Something went wrong |
+
+### Common Error Codes
+
+| Code | Description |
+|------|-------------|
+| `INVALID_TOKEN` | JWT token is invalid or expired |
+| `INSUFFICIENT_PERMISSIONS` | User lacks required permission |
+| `RESOURCE_NOT_FOUND` | Requested resource doesn't exist |
+| `VALIDATION_ERROR` | Request data validation failed |
+| `RATE_LIMIT_EXCEEDED` | Too many requests |
+
+## Rate Limiting
+
+API requests are rate limited to prevent abuse:
+
+| Endpoint Type | Limit |
+|--------------|-------|
+| Authentication | 10/minute |
+| Standard | 100/minute |
+| Bulk operations | 10/minute |
+
+Rate limit headers are included in responses:
+
+```
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 95
+X-RateLimit-Reset: 1707145200
+```
+
+## Versioning
+
+The API is versioned. The current version is **v1**.
+
+Version is included in the URL path:
+
+```
+http://202.61.230.22:8004/v1/jobs
+```
+
+<Note>
+When the API version changes, we provide migration guides and maintain backward compatibility for a transition period.
+</Note>
+
+## API Explorer
+
+Explore the full API documentation with interactive examples:
+
+<Card title="Swagger UI" icon="code" href="http://202.61.230.22:8004/docs">
+  Interactive API documentation
+</Card>
+
+<Card title="ReDoc" icon="book" href="http://202.61.230.22:8004/redoc">
+  Alternative API documentation
+</Card>
+
+## SDKs and Libraries
+
+Official client libraries (coming soon):
+
+- Python SDK
+- JavaScript/TypeScript SDK
+- Go SDK
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    Learn about auth endpoints
+  </Card>
+  <Card title="Jobs API" icon="briefcase" href="/api-reference/jobs">
+    Manage jobs programmatically
+  </Card>
+</CardGroup>

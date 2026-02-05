@@ -1,0 +1,417 @@
+---
+title: 'Webhooks'
+description: 'Webhook configuration and payload formats'
+icon: 'webhook'
+---
+
+# Webhooks
+
+Configure webhooks to receive real-time notifications about events in ShortlistLLM.
+
+## Webhook Overview
+
+Webhooks allow external systems to receive notifications when events occur:
+
+```
+Event occurs → ShortlistLLM sends HTTP POST → Your endpoint receives data
+```
+
+## Get Webhook Configuration
+
+Retrieve your webhook endpoint and secret.
+
+```http
+GET /webhooks/config
+```
+
+### Response
+
+```json
+{
+  "enabled": true,
+  "endpoint_url": "https://api.shortlistllm.com/webhooks/tenant/your-tenant-id",
+  "secret": "whsec_xxxxxxxxxxxxx",
+  "created_at": "2026-01-01T00:00:00Z"
+}
+```
+
+<Warning>
+The secret is only shown once. Store it securely for signature verification.
+</Warning>
+
+---
+
+## Regenerate Webhook Secret
+
+Generate a new webhook secret.
+
+```http
+POST /webhooks/regenerate-secret
+```
+
+### Response
+
+```json
+{
+  "message": "Secret regenerated",
+  "secret": "whsec_newxxxxxxxxxxxxx"
+}
+```
+
+<Note>
+After regenerating, immediately update the secret in your ATS configuration.
+</Note>
+
+---
+
+## Webhook Events
+
+### Outbound Events (ShortlistLLM → Your System)
+
+Events you can subscribe to via the API:
+
+| Event | Description |
+|-------|-------------|
+| candidate.processed | AI scoring completed |
+| candidate.shortlisted | Candidate shortlisted |
+| candidate.dropped | Candidate dropped |
+| job.enabled | AI shortlisting enabled |
+| job.disabled | AI shortlisting disabled |
+| sync.completed | ATS sync finished |
+| sync.failed | ATS sync error |
+
+### Subscribe to Events
+
+```http
+POST /webhooks/subscriptions
+```
+
+#### Request Body
+
+```json
+{
+  "url": "https://your-server.com/webhooks/shortlistllm",
+  "events": ["candidate.processed", "candidate.shortlisted"],
+  "secret": "your-verification-secret"
+}
+```
+
+#### Response
+
+```json
+{
+  "id": "sub-uuid",
+  "url": "https://your-server.com/webhooks/shortlistllm",
+  "events": ["candidate.processed", "candidate.shortlisted"],
+  "is_active": true,
+  "created_at": "2026-02-05T14:30:00Z"
+}
+```
+
+---
+
+## Webhook Payload Format
+
+### Standard Payload Structure
+
+```json
+{
+  "id": "evt_unique_event_id",
+  "type": "candidate.processed",
+  "tenant_id": "tenant-uuid",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "data": {
+    // Event-specific data
+  }
+}
+```
+
+### candidate.processed
+
+```json
+{
+  "id": "evt_abc123",
+  "type": "candidate.processed",
+  "tenant_id": "tenant-uuid",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "data": {
+    "match_id": 67890,
+    "candidate": {
+      "id": 11111,
+      "full_name": "Jane Smith",
+      "email": "jane@example.com"
+    },
+    "job": {
+      "id": 12345,
+      "position_name": "Senior Software Engineer"
+    },
+    "score": {
+      "match_percentage": 82,
+      "ai_conclusion": "shortlisted1",
+      "breakdown": {
+        "skills": 85,
+        "experience": 80,
+        "education": 90,
+        "location": 75
+      }
+    },
+    "processed_at": "2026-02-05T14:30:00Z"
+  }
+}
+```
+
+### candidate.shortlisted
+
+```json
+{
+  "id": "evt_def456",
+  "type": "candidate.shortlisted",
+  "tenant_id": "tenant-uuid",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "data": {
+    "match_id": 67890,
+    "candidate": {
+      "id": 11111,
+      "full_name": "Jane Smith",
+      "email": "jane@example.com"
+    },
+    "job": {
+      "id": 12345,
+      "position_name": "Senior Software Engineer"
+    },
+    "decision": {
+      "type": "shortlisted1",
+      "score": 82,
+      "method": "ai",
+      "reason": "Excellent match across all dimensions"
+    },
+    "synced_to_ats": true
+  }
+}
+```
+
+### candidate.dropped
+
+```json
+{
+  "id": "evt_ghi789",
+  "type": "candidate.dropped",
+  "tenant_id": "tenant-uuid",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "data": {
+    "match_id": 67891,
+    "candidate": {
+      "id": 22222,
+      "full_name": "John Doe",
+      "email": "john@example.com"
+    },
+    "job": {
+      "id": 12345,
+      "position_name": "Senior Software Engineer"
+    },
+    "decision": {
+      "type": "dropped",
+      "score": 35,
+      "method": "ai",
+      "reason": "Insufficient experience and missing required skills"
+    },
+    "synced_to_ats": true
+  }
+}
+```
+
+### sync.completed
+
+```json
+{
+  "id": "evt_jkl012",
+  "type": "sync.completed",
+  "tenant_id": "tenant-uuid",
+  "timestamp": "2026-02-05T14:30:00Z",
+  "data": {
+    "sync_type": "incremental",
+    "ats_provider": "manatal",
+    "stats": {
+      "jobs_synced": 5,
+      "candidates_synced": 45,
+      "matches_synced": 52
+    },
+    "duration_seconds": 12,
+    "started_at": "2026-02-05T14:29:48Z",
+    "completed_at": "2026-02-05T14:30:00Z"
+  }
+}
+```
+
+---
+
+## Signature Verification
+
+All webhooks include a signature for verification.
+
+### Signature Header
+
+```
+X-Webhook-Signature: sha256=abc123def456...
+```
+
+### Verification Process
+
+```python
+import hmac
+import hashlib
+
+def verify_webhook(payload, signature, secret):
+    expected = hmac.new(
+        secret.encode(),
+        payload.encode(),
+        hashlib.sha256
+    ).hexdigest()
+
+    received = signature.replace('sha256=', '')
+
+    return hmac.compare_digest(expected, received)
+```
+
+```javascript
+const crypto = require('crypto');
+
+function verifyWebhook(payload, signature, secret) {
+    const expected = crypto
+        .createHmac('sha256', secret)
+        .update(payload)
+        .digest('hex');
+
+    const received = signature.replace('sha256=', '');
+
+    return crypto.timingSafeEqual(
+        Buffer.from(expected),
+        Buffer.from(received)
+    );
+}
+```
+
+<Warning>
+Always verify signatures to ensure webhooks are genuinely from ShortlistLLM.
+</Warning>
+
+---
+
+## Retry Policy
+
+Failed webhook deliveries are retried:
+
+| Attempt | Delay |
+|---------|-------|
+| 1 | Immediate |
+| 2 | 1 minute |
+| 3 | 5 minutes |
+| 4 | 30 minutes |
+| 5 | 2 hours |
+
+After 5 failures, the webhook is marked as failed.
+
+---
+
+## Webhook Logs
+
+View delivery history for your webhooks.
+
+```http
+GET /webhooks/logs
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | integer | 1 | Page number |
+| per_page | integer | 50 | Items per page |
+| status | string | all | Filter: success, failed, pending |
+| event_type | string | - | Filter by event type |
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": "log-uuid",
+      "event_id": "evt_abc123",
+      "event_type": "candidate.processed",
+      "url": "https://your-server.com/webhooks",
+      "status": "success",
+      "response_code": 200,
+      "response_time_ms": 150,
+      "attempts": 1,
+      "created_at": "2026-02-05T14:30:00Z"
+    },
+    {
+      "id": "log-uuid-2",
+      "event_id": "evt_def456",
+      "event_type": "candidate.shortlisted",
+      "url": "https://your-server.com/webhooks",
+      "status": "failed",
+      "response_code": 500,
+      "error": "Connection timeout",
+      "attempts": 3,
+      "next_retry_at": "2026-02-05T15:00:00Z",
+      "created_at": "2026-02-05T14:30:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 50,
+    "total": 150,
+    "total_pages": 3
+  }
+}
+```
+
+---
+
+## Test Webhook
+
+Send a test event to verify your endpoint.
+
+```http
+POST /webhooks/test
+```
+
+### Request Body
+
+```json
+{
+  "event_type": "candidate.processed"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Test webhook sent",
+  "event_id": "evt_test_123",
+  "delivery_status": "success",
+  "response_code": 200
+}
+```
+
+---
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Respond Quickly" icon="bolt">
+    Return 2xx within 5 seconds. Process async if needed.
+  </Card>
+  <Card title="Handle Retries" icon="rotate">
+    Your endpoint should be idempotent to handle retry duplicates.
+  </Card>
+  <Card title="Verify Signatures" icon="shield">
+    Always verify the webhook signature before processing.
+  </Card>
+  <Card title="Use HTTPS" icon="lock">
+    Webhook endpoints must use HTTPS.
+  </Card>
+</CardGroup>

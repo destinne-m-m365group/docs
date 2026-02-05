@@ -1,0 +1,400 @@
+---
+title: 'Authentication'
+description: 'API authentication endpoints'
+icon: 'key'
+---
+
+# Authentication API
+
+Endpoints for user authentication, registration, and session management.
+
+## Register
+
+Create a new user account.
+
+<Note>
+New users may need to verify their email before accessing all features.
+</Note>
+
+```http
+POST /auth/register
+```
+
+### Request Body
+
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePass123!",
+  "first_name": "John",
+  "last_name": "Doe",
+  "organization_name": "Acme Corp"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| email | string | Yes | User's email address |
+| password | string | Yes | Password (min 8 chars, mixed case, number, special) |
+| first_name | string | Yes | User's first name |
+| last_name | string | Yes | User's last name |
+| organization_name | string | No | Creates new organization if provided |
+
+### Response
+
+```json
+{
+  "user": {
+    "id": "uuid-string",
+    "email": "user@example.com",
+    "first_name": "John",
+    "last_name": "Doe",
+    "is_verified": false
+  },
+  "message": "Registration successful. Please verify your email."
+}
+```
+
+### Errors
+
+| Code | Description |
+|------|-------------|
+| 400 | Email already registered |
+| 422 | Validation error (weak password, invalid email) |
+
+---
+
+## Login
+
+Authenticate and receive access tokens.
+
+```http
+POST /auth/login
+```
+
+### Request Body
+
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePass123!"
+}
+```
+
+### Response
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 1800
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| access_token | JWT for API authentication (30 min expiry) |
+| refresh_token | Token to obtain new access tokens (7 day expiry) |
+| token_type | Always "bearer" |
+| expires_in | Access token lifetime in seconds |
+
+### Example
+
+```bash
+curl -X POST http://202.61.230.22:8004/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "SecurePass123!"
+  }'
+```
+
+### Errors
+
+| Code | Description |
+|------|-------------|
+| 401 | Invalid email or password |
+| 403 | Account deactivated |
+| 422 | Email not verified |
+
+---
+
+## Get Current User
+
+Retrieve the authenticated user's profile.
+
+```http
+GET /auth/me
+```
+
+### Headers
+
+```
+Authorization: Bearer {access_token}
+```
+
+### Response
+
+```json
+{
+  "id": "uuid-string",
+  "email": "user@example.com",
+  "first_name": "John",
+  "last_name": "Doe",
+  "role": "admin",
+  "tenant_id": "tenant-uuid",
+  "is_active": true,
+  "is_verified": true,
+  "profile_picture_url": "https://...",
+  "timezone": "America/New_York",
+  "last_login": "2026-02-05T14:30:00Z",
+  "created_at": "2026-01-01T00:00:00Z"
+}
+```
+
+### Example
+
+```bash
+curl -X GET http://202.61.230.22:8004/auth/me \
+  -H "Authorization: Bearer your-access-token"
+```
+
+---
+
+## Refresh Token
+
+Obtain a new access token using a refresh token.
+
+```http
+POST /auth/refresh
+```
+
+### Request Body
+
+```json
+{
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+### Response
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 1800
+}
+```
+
+### Example
+
+```bash
+curl -X POST http://202.61.230.22:8004/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refresh_token": "your-refresh-token"
+  }'
+```
+
+### Errors
+
+| Code | Description |
+|------|-------------|
+| 401 | Invalid or expired refresh token |
+
+---
+
+## Logout
+
+Invalidate the current session.
+
+```http
+POST /auth/logout
+```
+
+### Headers
+
+```
+Authorization: Bearer {access_token}
+```
+
+### Response
+
+```json
+{
+  "message": "Successfully logged out"
+}
+```
+
+<Note>
+Logout invalidates the refresh token. The access token will remain valid until expiry but should be discarded by the client.
+</Note>
+
+---
+
+## Forgot Password
+
+Request a password reset email.
+
+```http
+POST /auth/forgot-password
+```
+
+### Request Body
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "If an account exists with this email, a reset link has been sent."
+}
+```
+
+<Note>
+For security, the response is always the same whether the email exists or not.
+</Note>
+
+---
+
+## Reset Password
+
+Set a new password using the reset token.
+
+```http
+POST /auth/reset-password
+```
+
+### Request Body
+
+```json
+{
+  "token": "reset-token-from-email",
+  "password": "NewSecurePass123!",
+  "password_confirmation": "NewSecurePass123!"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Password successfully reset. You can now log in."
+}
+```
+
+### Errors
+
+| Code | Description |
+|------|-------------|
+| 400 | Invalid or expired reset token |
+| 422 | Passwords don't match or too weak |
+
+---
+
+## Change Password
+
+Change password for authenticated user.
+
+```http
+POST /auth/change-password
+```
+
+### Headers
+
+```
+Authorization: Bearer {access_token}
+```
+
+### Request Body
+
+```json
+{
+  "current_password": "OldPass123!",
+  "new_password": "NewSecurePass456!",
+  "new_password_confirmation": "NewSecurePass456!"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Password successfully changed"
+}
+```
+
+### Errors
+
+| Code | Description |
+|------|-------------|
+| 400 | Current password incorrect |
+| 422 | New password too weak or doesn't match |
+
+---
+
+## Verify Email
+
+Verify user's email address.
+
+```http
+POST /auth/verify-email
+```
+
+### Request Body
+
+```json
+{
+  "token": "verification-token-from-email"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Email successfully verified",
+  "user": {
+    "id": "uuid-string",
+    "email": "user@example.com",
+    "is_verified": true
+  }
+}
+```
+
+---
+
+## Resend Verification
+
+Request a new verification email.
+
+```http
+POST /auth/resend-verification
+```
+
+### Request Body
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Verification email sent"
+}
+```
+
+<Note>
+Rate limited to prevent abuse. Wait 60 seconds between requests.
+</Note>

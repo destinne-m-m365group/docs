@@ -1,0 +1,428 @@
+---
+title: 'Candidates API'
+description: 'Manage candidates and AI evaluations'
+icon: 'user'
+---
+
+# Candidates API
+
+Endpoints for managing candidates, viewing AI scores, and overriding decisions.
+
+## List Candidates
+
+Retrieve a paginated list of candidates.
+
+```http
+GET /candidates
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | integer | 1 | Page number |
+| per_page | integer | 20 | Items per page (max 100) |
+| job_id | integer | - | Filter by job |
+| status | string | all | Filter: in_queue, processing, shortlisted, dropped |
+| min_score | integer | - | Minimum match score (0-100) |
+| max_score | integer | - | Maximum match score (0-100) |
+| search | string | - | Search name or email |
+| sort_by | string | created_at | Sort field |
+| sort_order | string | desc | asc or desc |
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": 67890,
+      "candidate_id": 11111,
+      "job_id": 12345,
+      "candidate": {
+        "id": 11111,
+        "full_name": "Jane Smith",
+        "email": "jane@example.com",
+        "phone": "+1-555-123-4567",
+        "picture_url": "https://...",
+        "location": "New York, NY"
+      },
+      "job": {
+        "id": 12345,
+        "position_name": "Senior Software Engineer"
+      },
+      "match_score": 82,
+      "ai_conclusion": "shortlisted1",
+      "pipeline_stage": "Shortlisted",
+      "status": "synced",
+      "created_at": "2026-02-01T10:00:00Z",
+      "processed_at": "2026-02-01T10:01:15Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 500,
+    "total_pages": 25
+  }
+}
+```
+
+### Example
+
+```bash
+curl -X GET "http://202.61.230.22:8004/candidates?job_id=12345&status=shortlisted&min_score=70" \
+  -H "Authorization: Bearer your-token"
+```
+
+---
+
+## Get Candidate
+
+Retrieve detailed candidate information including AI analysis.
+
+```http
+GET /candidates/{id}
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Match ID (candidate-job combination) |
+
+### Response
+
+```json
+{
+  "id": 67890,
+  "candidate": {
+    "id": 11111,
+    "full_name": "Jane Smith",
+    "email": "jane@example.com",
+    "phone": "+1-555-123-4567",
+    "picture_url": "https://...",
+    "resume_url": "https://..."
+  },
+  "job": {
+    "id": 12345,
+    "position_name": "Senior Software Engineer",
+    "location": "New York, NY"
+  },
+  "ai_score": {
+    "match_percentage": 82,
+    "ai_conclusion": "shortlisted1",
+    "match_breakdown": {
+      "skills": 85,
+      "experience": 80,
+      "education": 90,
+      "location": 75
+    },
+    "professional_summary": {
+      "strengths": [
+        "8 years Python experience",
+        "Strong AWS and cloud expertise",
+        "Leadership experience"
+      ],
+      "gaps": [
+        "No direct GraphQL experience"
+      ],
+      "recommendation": "Strong technical candidate. Proceed to interview."
+    },
+    "created_at": "2026-02-01T10:01:15Z"
+  },
+  "cv_data": {
+    "resume_summary": "Experienced software engineer...",
+    "extracted_skills": ["Python", "JavaScript", "AWS", "Docker"],
+    "extracted_experience": [
+      {
+        "company": "Tech Corp",
+        "title": "Senior Engineer",
+        "duration": "2020-2024"
+      }
+    ],
+    "extracted_education": [
+      {
+        "institution": "MIT",
+        "degree": "BS Computer Science",
+        "year": "2016"
+      }
+    ]
+  },
+  "pipeline_stage": "Shortlisted",
+  "status": "synced",
+  "manatal_synced": true,
+  "created_at": "2026-02-01T10:00:00Z",
+  "updated_at": "2026-02-01T10:02:00Z"
+}
+```
+
+---
+
+## Get Candidate Analysis
+
+Retrieve the full AI analysis for a candidate.
+
+```http
+GET /candidates/{id}/analysis
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Match ID |
+
+### Response
+
+```json
+{
+  "match_id": 67890,
+  "match_percentage": 82,
+  "ai_conclusion": "shortlisted1",
+  "scoring_breakdown": {
+    "skills": {
+      "score": 85,
+      "matched": ["Python", "JavaScript", "AWS", "Docker", "PostgreSQL"],
+      "missing": ["GraphQL"],
+      "related": ["React", "Node.js"]
+    },
+    "experience": {
+      "score": 80,
+      "years_relevant": 8,
+      "years_required": 5,
+      "industry_match": true,
+      "role_relevance": "high"
+    },
+    "education": {
+      "score": 90,
+      "degree_level": "Bachelor's",
+      "field_match": true,
+      "certifications": ["AWS Solutions Architect"]
+    },
+    "location": {
+      "score": 75,
+      "candidate_location": "New York, NY",
+      "job_location": "New York, NY (Hybrid)",
+      "remote_compatible": true
+    }
+  },
+  "full_reasoning": "The candidate demonstrates strong alignment...",
+  "recommendation": "Highly recommended for interview",
+  "processed_at": "2026-02-01T10:01:15Z"
+}
+```
+
+---
+
+## Shortlist Candidate
+
+Manually shortlist a candidate.
+
+```http
+POST /candidates/{id}/shortlist
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Match ID |
+
+### Request Body (optional)
+
+```json
+{
+  "notes": "Manually shortlisted - strong referral"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Candidate shortlisted",
+  "match_id": 67890,
+  "new_status": "shortlisted",
+  "synced_to_ats": true
+}
+```
+
+<Note>
+Manual shortlisting overrides AI decisions and is tracked in the audit log.
+</Note>
+
+---
+
+## Drop Candidate
+
+Manually drop/reject a candidate.
+
+```http
+POST /candidates/{id}/drop
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Match ID |
+
+### Request Body (optional)
+
+```json
+{
+  "reason": "Not enough experience in required area",
+  "notes": "Reviewed manually - skills don't align"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Candidate dropped",
+  "match_id": 67890,
+  "new_status": "dropped",
+  "synced_to_ats": true
+}
+```
+
+---
+
+## Reprocess Candidate
+
+Queue a candidate for AI reprocessing.
+
+```http
+POST /candidates/{id}/reprocess
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Match ID |
+
+### Response
+
+```json
+{
+  "message": "Candidate queued for reprocessing",
+  "match_id": 67890,
+  "status": "in_queue"
+}
+```
+
+<Note>
+Use reprocessing after updating a CV or refreshing the job's ICP.
+</Note>
+
+---
+
+## Upload CV
+
+Upload a new CV for a candidate.
+
+```http
+POST /candidates/upload-cv
+```
+
+### Request
+
+Multipart form data:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| candidate_id | integer | Yes | Candidate ID |
+| file | file | Yes | CV file (PDF, DOCX, DOC, TXT) |
+
+### Example
+
+```bash
+curl -X POST http://202.61.230.22:8004/candidates/upload-cv \
+  -H "Authorization: Bearer your-token" \
+  -F "candidate_id=11111" \
+  -F "file=@resume.pdf"
+```
+
+### Response
+
+```json
+{
+  "message": "CV uploaded successfully",
+  "candidate_id": 11111,
+  "cv_url": "https://...",
+  "will_reprocess": true
+}
+```
+
+---
+
+## Download CV
+
+Get the candidate's CV file.
+
+```http
+GET /candidates/{id}/cv
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Match ID or Candidate ID |
+
+### Response
+
+Returns the CV file as a download.
+
+### Example
+
+```bash
+curl -X GET http://202.61.230.22:8004/candidates/11111/cv \
+  -H "Authorization: Bearer your-token" \
+  -o resume.pdf
+```
+
+---
+
+## Bulk Actions
+
+Perform actions on multiple candidates.
+
+```http
+POST /candidates/bulk
+```
+
+### Request Body
+
+```json
+{
+  "action": "shortlist",
+  "match_ids": [67890, 67891, 67892],
+  "notes": "Bulk shortlisted for urgent hire"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| action | string | Yes | Action: shortlist, drop, reprocess |
+| match_ids | array | Yes | Array of match IDs |
+| notes | string | No | Notes to apply to all |
+
+### Response
+
+```json
+{
+  "message": "Bulk action completed",
+  "action": "shortlist",
+  "processed": 3,
+  "failed": 0,
+  "results": [
+    {"match_id": 67890, "status": "success"},
+    {"match_id": 67891, "status": "success"},
+    {"match_id": 67892, "status": "success"}
+  ]
+}
+```

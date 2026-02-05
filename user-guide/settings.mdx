@@ -1,0 +1,226 @@
+---
+title: 'Settings'
+description: 'Configure your ShortlistLLM preferences and account settings'
+icon: 'gear'
+---
+
+# Settings
+
+The Settings page allows you to configure your personal preferences, notification settings, and account details.
+
+## Profile Settings
+
+Manage your personal account information:
+
+### Personal Information
+
+| Field | Description |
+|-------|-------------|
+| First Name | Your first name |
+| Last Name | Your last name |
+| Email | Account email (used for login) |
+| Phone | Contact phone number (optional) |
+| Timezone | Your local timezone for notifications |
+
+### Profile Picture
+
+Upload a profile picture:
+
+1. Click on the avatar area
+2. Select an image file (JPG, PNG, max 2MB)
+3. Crop and adjust as needed
+4. Click Save
+
+### Changing Email
+
+To change your account email:
+
+<Steps>
+  <Step title="Enter New Email">
+    Type your new email address in the Email field
+  </Step>
+  <Step title="Verify Current Password">
+    Enter your current password to confirm
+  </Step>
+  <Step title="Confirm New Email">
+    Check your new email for a verification link
+  </Step>
+  <Step title="Complete Change">
+    Click the verification link to finalize
+  </Step>
+</Steps>
+
+<Warning>
+You'll need to use the new email for future logins after verification.
+</Warning>
+
+## Password & Security
+
+### Changing Password
+
+1. Go to Settings > Security
+2. Enter your current password
+3. Enter and confirm new password
+4. Click **Update Password**
+
+### Password Requirements
+
+- Minimum 8 characters
+- At least one uppercase letter
+- At least one lowercase letter
+- At least one number
+- At least one special character
+
+### Session Management
+
+View and manage active sessions:
+
+- **Current Session** - Your active browser session
+- **Other Sessions** - Other devices/browsers logged in
+- **Sign Out All** - End all sessions except current
+
+<Tip>
+Use "Sign Out All" if you suspect unauthorized access to your account.
+</Tip>
+
+## Notification Preferences
+
+Control how and when you receive notifications:
+
+### Email Notifications
+
+| Notification Type | Description | Default |
+|-------------------|-------------|---------|
+| Daily Summary | Daily digest of processing activity | On |
+| Processing Complete | When batch processing finishes | Off |
+| Sync Errors | When ATS sync fails | On |
+| New Team Members | When someone joins your org | On |
+
+### In-App Notifications
+
+| Notification Type | Description | Default |
+|-------------------|-------------|---------|
+| Candidate Updates | New candidates processed | On |
+| Score Alerts | High-scoring candidates | On |
+| System Updates | Platform announcements | On |
+| Job Status Changes | Jobs enabled/disabled | On |
+
+### Notification Schedule
+
+Set quiet hours when you won't receive notifications:
+
+- **Start Time** - When quiet hours begin
+- **End Time** - When quiet hours end
+- **Days** - Which days to apply quiet hours
+
+## Display Preferences
+
+### Theme
+
+Choose your interface theme:
+
+- **Light** - Light background, dark text
+- **Dark** - Dark background, light text
+- **System** - Match your OS setting
+
+### Language
+
+Select your preferred language:
+
+- English (default)
+- Additional languages coming soon
+
+### Date Format
+
+Choose how dates are displayed:
+
+| Format | Example |
+|--------|---------|
+| MM/DD/YYYY | 02/05/2026 |
+| DD/MM/YYYY | 05/02/2026 |
+| YYYY-MM-DD | 2026-02-05 |
+
+### Number Format
+
+Choose number formatting:
+
+| Format | Example |
+|--------|---------|
+| 1,234.56 | US/UK format |
+| 1.234,56 | European format |
+
+## Data & Privacy
+
+### Export Your Data
+
+Download all your data:
+
+1. Go to Settings > Data & Privacy
+2. Click **Request Data Export**
+3. You'll receive an email with download link
+4. Download contains JSON files with your data
+
+### Delete Account
+
+<Warning>
+Account deletion is permanent and cannot be undone. All your data will be removed.
+</Warning>
+
+To delete your account:
+
+1. Go to Settings > Data & Privacy
+2. Click **Delete Account**
+3. Type "DELETE" to confirm
+4. Enter your password
+5. Click **Permanently Delete**
+
+<Note>
+If you're the only admin of your organization, you must transfer ownership or delete the organization first.
+</Note>
+
+## Connected Apps
+
+View applications connected to your account:
+
+### Authorized Applications
+
+- View list of connected apps
+- See permissions granted to each app
+- Revoke access when needed
+
+### API Access
+
+If you have API access enabled:
+
+- View your API key (masked)
+- Regenerate API key
+- View API usage statistics
+
+## Organization Settings
+
+<Note>
+Organization settings are managed separately. Go to Settings > Tenant Settings for organization-level configuration.
+</Note>
+
+Quick links:
+
+<CardGroup cols={2}>
+  <Card title="Tenant Settings" icon="building" href="/admin/tenant-settings">
+    Configure organization settings and thresholds
+  </Card>
+  <Card title="Team Management" icon="users" href="/admin/team">
+    Manage team members and invitations
+  </Card>
+  <Card title="ATS Integration" icon="plug" href="/integrations/overview">
+    Configure your ATS connection
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/admin/security">
+    View security and compliance settings
+  </Card>
+</CardGroup>
+
+## Need Help?
+
+<Card title="Contact Support" icon="headset" href="mailto:support@shortlistllm.com">
+  Reach out to our support team for assistance with account issues
+</Card>

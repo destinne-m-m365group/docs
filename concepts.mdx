@@ -1,0 +1,221 @@
+---
+title: 'Key Concepts'
+description: 'Understand the core concepts behind ShortlistLLM'
+icon: 'lightbulb'
+---
+
+# Key Concepts
+
+This page explains the core terminology and concepts used throughout ShortlistLLM.
+
+## Ideal Candidate Persona (ICP)
+
+The **Ideal Candidate Persona** is an AI-generated profile that describes the perfect candidate for a job. It's created by analyzing the job description and extracting:
+
+- Required skills and technologies
+- Years of experience needed
+- Education requirements
+- Soft skills and cultural fit indicators
+- Location and work arrangement preferences
+
+<Note>
+The ICP is generated once when you enable shortlisting for a job, then cached for performance. You can refresh it anytime using the "Refresh Persona" button.
+</Note>
+
+### Why ICPs Matter
+
+Instead of simple keyword matching, ShortlistLLM uses the ICP for semantic understanding:
+
+| Traditional Matching | ShortlistLLM ICP |
+|---------------------|------------------|
+| Exact keyword matches only | Understands synonyms and related skills |
+| Binary yes/no on requirements | Weighted scoring by importance |
+| Ignores context | Considers experience level and context |
+| Manual threshold setting | AI-determined relevance |
+
+## Match Score
+
+The **Match Score** is a percentage (0-100%) indicating how well a candidate matches the job requirements. It's calculated across four dimensions:
+
+### Scoring Dimensions
+
+<AccordionGroup>
+  <Accordion title="Skills Match" icon="code">
+    Evaluates how well the candidate's technical and professional skills align with the job requirements.
+
+    **Considers:**
+    - Hard skills (programming languages, tools, certifications)
+    - Soft skills (communication, leadership, teamwork)
+    - Skill proficiency levels
+    - Related/transferable skills
+  </Accordion>
+
+  <Accordion title="Experience Match" icon="briefcase">
+    Assesses the relevance and depth of the candidate's work experience.
+
+    **Considers:**
+    - Years of experience in relevant roles
+    - Industry experience alignment
+    - Progression and career trajectory
+    - Specific project or domain experience
+  </Accordion>
+
+  <Accordion title="Education Match" icon="graduation-cap">
+    Evaluates educational background alignment with job requirements.
+
+    **Considers:**
+    - Degree level (Bachelor's, Master's, PhD)
+    - Field of study relevance
+    - Certifications and courses
+    - Prestigious institutions (when relevant)
+  </Accordion>
+
+  <Accordion title="Location Match" icon="location-dot">
+    Determines geographic compatibility with the job.
+
+    **Considers:**
+    - Remote vs. on-site requirements
+    - Candidate's current location
+    - Willingness to relocate (if mentioned)
+    - Time zone compatibility for remote roles
+  </Accordion>
+</AccordionGroup>
+
+### Score Calculation
+
+Each dimension is scored independently (0-100%), then combined using weighted averaging. The weights are dynamically adjusted based on the job requirements:
+
+```
+Overall Score = (Skills x W1) + (Experience x W2) + (Education x W3) + (Location x W4)
+```
+
+Where W1 + W2 + W3 + W4 = 1.0
+
+## Decision Thresholds
+
+**Decision Thresholds** determine what action is taken based on the match score:
+
+| Threshold | Default | Decision | ATS Action |
+|-----------|---------|----------|------------|
+| Shortlist 1 | 80% | Priority Shortlist | Tagged and moved to review |
+| Shortlist 2 | 50% | Standard Shortlist | Moved to review stage |
+| Drop | Below 50% | Rejected | Moved to rejected with AI notes |
+
+<Tip>
+Thresholds are customizable per organization. Higher thresholds mean stricter filtering, while lower thresholds allow more candidates through for human review.
+</Tip>
+
+### Threshold Best Practices
+
+- **High-volume roles**: Consider lower thresholds (40-45%) to ensure good candidates aren't missed
+- **Specialized roles**: Higher thresholds (70-80%) work well when specific skills are critical
+- **Entry-level positions**: Lower experience weights, focus on skills and education
+
+## Pipeline Stages
+
+ShortlistLLM tracks candidates through standardized **Pipeline Stages**:
+
+<Steps>
+  <Step title="In Queue">
+    Candidate has been imported but not yet processed by AI
+  </Step>
+  <Step title="Processing">
+    AI is currently analyzing the candidate's CV
+  </Step>
+  <Step title="Scored">
+    AI has generated a match score and decision
+  </Step>
+  <Step title="Synced">
+    Decision has been pushed back to the ATS
+  </Step>
+</Steps>
+
+### Stage Mapping
+
+Different ATS systems use different stage names. ShortlistLLM maps them to a standard format:
+
+| ShortlistLLM Stage | Manatal | Greenhouse |
+|-------------------|---------|------------|
+| New/In Queue | "New Candidates" | "Application Review" |
+| Shortlisted | "Shortlisted" | "Phone Screen" |
+| Dropped | "Rejected" | "Rejected" |
+
+## Tenants and Organizations
+
+ShortlistLLM is **multi-tenant**, meaning each organization has isolated data:
+
+### Tenant Structure
+
+```
+Tenant (Organization)
+├── Users (Team Members)
+├── Settings (Thresholds, Preferences)
+├── ATS Credentials (Encrypted)
+├── Jobs (Synced from ATS)
+├── Candidates (Synced from ATS)
+└── AI Results (Scores, Decisions)
+```
+
+### Email Domain Mapping
+
+Organizations can map email domains to automatically assign new users:
+
+- `company.com` → Automatically joins "Company Inc." tenant
+- Prevents unauthorized access
+- Simplifies onboarding
+
+## CV Parsing
+
+**CV Parsing** is the process of extracting structured data from candidate resumes:
+
+### What Gets Extracted
+
+- Contact information
+- Work experience (companies, titles, dates, descriptions)
+- Education (degrees, institutions, dates)
+- Skills (technical and soft skills)
+- Certifications
+- Languages
+
+### Supported Formats
+
+| Format | Support Level |
+|--------|--------------|
+| PDF | Full support |
+| DOCX | Full support |
+| DOC | Supported |
+| TXT | Supported |
+| RTF | Supported |
+
+<Warning>
+Image-only PDFs (scanned documents without text layer) have limited parsing accuracy. For best results, use text-based PDFs.
+</Warning>
+
+## AI Providers
+
+ShortlistLLM uses a **fallback chain** of AI providers for reliability:
+
+<Steps>
+  <Step title="Primary: Azure AI Foundry">
+    First choice for all AI operations
+  </Step>
+  <Step title="Fallback 1: DeepSeek">
+    Used if Azure is unavailable
+  </Step>
+  <Step title="Fallback 2: Google Gemini">
+    Final fallback option
+  </Step>
+</Steps>
+
+This ensures high availability even if one provider experiences issues.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="AI Scoring Deep Dive" icon="brain" href="/user-guide/ai-scoring">
+    Learn more about how AI scoring works
+  </Card>
+  <Card title="Configure Thresholds" icon="sliders" href="/admin/tenant-settings">
+    Set up custom thresholds for your organization
+  </Card>
+</CardGroup>

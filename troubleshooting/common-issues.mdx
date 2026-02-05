@@ -1,0 +1,301 @@
+---
+title: 'Common Issues'
+description: 'Solutions for frequently encountered problems'
+icon: 'wrench'
+---
+
+# Common Issues
+
+Find solutions to frequently encountered problems with ShortlistLLM.
+
+## Candidate Processing Issues
+
+<AccordionGroup>
+  <Accordion title="Candidates stuck in queue" icon="clock">
+    **Symptoms:** Candidates remain in "In Queue" status for extended periods.
+
+    **Possible Causes:**
+    1. Processing queue is backlogged
+    2. CV cannot be retrieved from ATS
+    3. AI service temporarily unavailable
+
+    **Solutions:**
+    1. **Check queue status** - Go to Dashboard and verify queue health
+    2. **Verify CV access** - Ensure candidate has a resume attached in your ATS
+    3. **Trigger reprocess** - Click "Reprocess" on the candidate card
+    4. **Check integration** - Verify ATS connection in Settings > Integrations
+    5. **Wait and retry** - During high volume, processing may take longer
+
+    **If issue persists:** Contact support with the candidate ID.
+  </Accordion>
+
+  <Accordion title="CV parsing failures" icon="file-circle-xmark">
+    **Symptoms:** Error message indicates CV could not be parsed.
+
+    **Possible Causes:**
+    1. CV is an image-only PDF (scanned without OCR)
+    2. CV format is not supported
+    3. CV file is corrupted
+    4. CV is password-protected
+
+    **Solutions:**
+    1. **Check CV format** - Ensure it's PDF, DOCX, DOC, or TXT
+    2. **Verify text layer** - Open PDF and try selecting text
+    3. **Request new CV** - Ask candidate for text-based resume
+    4. **Upload manually** - Upload a new CV directly in ShortlistLLM
+    5. **Convert format** - Convert image PDF to text PDF using OCR
+
+    **Supported formats:** PDF, DOCX, DOC, TXT, RTF
+  </Accordion>
+
+  <Accordion title="Unexpected AI scores" icon="chart-pie">
+    **Symptoms:** AI score seems too high or too low for the candidate.
+
+    **Possible Causes:**
+    1. Outdated Ideal Candidate Persona
+    2. CV content doesn't reflect actual experience
+    3. Job description is vague or incomplete
+    4. Threshold configuration doesn't match expectations
+
+    **Solutions:**
+    1. **Refresh the ICP** - Click "Refresh Persona" on the job page
+    2. **Review CV parsing** - Check if CV was parsed correctly
+    3. **Update job description** - More detail = better matching
+    4. **Adjust thresholds** - Modify thresholds in Tenant Settings
+    5. **Manual override** - Use manual shortlist/drop for edge cases
+
+    **Tip:** Review the AI reasoning to understand the score breakdown.
+  </Accordion>
+</AccordionGroup>
+
+## Integration Issues
+
+<AccordionGroup>
+  <Accordion title="ATS connection failing" icon="plug-circle-xmark">
+    **Symptoms:** "Connection failed" error when testing ATS integration.
+
+    **Possible Causes:**
+    1. Invalid or expired API key
+    2. Insufficient API permissions
+    3. ATS service is down
+    4. Network connectivity issues
+
+    **Solutions:**
+    1. **Verify API key** - Re-copy from your ATS settings
+    2. **Check permissions** - Ensure key has required permissions
+    3. **Check ATS status** - Visit your ATS status page
+    4. **Regenerate key** - Create a new API key in your ATS
+    5. **Test manually** - Try using the API key in Postman/curl
+
+    **Quick check:** Try logging into your ATS directly to verify it's working.
+  </Accordion>
+
+  <Accordion title="Jobs not syncing" icon="briefcase">
+    **Symptoms:** Jobs from your ATS don't appear in ShortlistLLM.
+
+    **Possible Causes:**
+    1. Jobs are inactive/closed in ATS
+    2. API key lacks job read permission
+    3. Initial sync still in progress
+    4. Job filters exclude the positions
+
+    **Solutions:**
+    1. **Check job status** - Verify jobs are "Active" in your ATS
+    2. **Verify permissions** - API key needs job read access
+    3. **Wait for sync** - Initial sync can take 5-15 minutes
+    4. **Trigger manual sync** - Click "Sync Now" in integration settings
+    5. **Check filters** - Remove any filters that might hide jobs
+  </Accordion>
+
+  <Accordion title="Candidates not appearing" icon="users">
+    **Symptoms:** Candidates from your ATS don't sync to ShortlistLLM.
+
+    **Possible Causes:**
+    1. Candidates applied too long ago (>90 days default)
+    2. Candidates in archived pipeline
+    3. API key lacks candidate permission
+    4. Webhook not configured for real-time sync
+
+    **Solutions:**
+    1. **Check application date** - Recent candidates sync first
+    2. **Verify pipeline** - Ensure pipeline isn't archived
+    3. **Check permissions** - API needs candidate read access
+    4. **Configure webhooks** - Enable real-time updates
+    5. **Run full sync** - Use "Full Sync" option for all candidates
+  </Accordion>
+
+  <Accordion title="Decisions not syncing to ATS" icon="arrows-rotate">
+    **Symptoms:** AI decisions don't appear in your ATS.
+
+    **Possible Causes:**
+    1. API key lacks write permission
+    2. Rate limiting from ATS
+    3. Target pipeline stage doesn't exist
+    4. Sync is delayed
+
+    **Solutions:**
+    1. **Check permissions** - API key needs write access
+    2. **Wait and retry** - Rate limits reset after a period
+    3. **Verify stages** - Check stage mapping in settings
+    4. **Check sync logs** - View detailed errors in integration logs
+    5. **Manual trigger** - Force sync from candidate detail page
+  </Accordion>
+</AccordionGroup>
+
+## Account & Access Issues
+
+<AccordionGroup>
+  <Accordion title="Can't log in" icon="lock">
+    **Symptoms:** Unable to access your account.
+
+    **Possible Causes:**
+    1. Incorrect password
+    2. Account is deactivated
+    3. Email not verified
+    4. Account doesn't exist
+
+    **Solutions:**
+    1. **Reset password** - Use "Forgot Password" on login page
+    2. **Check email** - Verify you're using the correct email
+    3. **Contact admin** - Your org admin may have deactivated you
+    4. **Check spam** - Verification email might be in spam folder
+    5. **Create account** - You may need to sign up first
+  </Accordion>
+
+  <Accordion title="Permission denied errors" icon="ban">
+    **Symptoms:** "You don't have permission" message.
+
+    **Possible Causes:**
+    1. Your role doesn't include this permission
+    2. Feature requires admin access
+    3. Session expired
+
+    **Solutions:**
+    1. **Check your role** - View your role in Profile settings
+    2. **Request access** - Ask your org admin for elevated permissions
+    3. **Log out and in** - Refresh your session
+    4. **Contact admin** - Discuss required access level
+  </Accordion>
+
+  <Accordion title="Can't see other team members' data" icon="eye-slash">
+    **Symptoms:** Missing data that other team members can see.
+
+    **Possible Causes:**
+    1. Role-based access restrictions
+    2. Job assignment limitations
+    3. Filter settings hiding data
+
+    **Solutions:**
+    1. **Check role permissions** - Viewers have limited access
+    2. **Review filters** - Clear all filters to see all data
+    3. **Request access** - Ask admin for appropriate permissions
+  </Accordion>
+</AccordionGroup>
+
+## Performance Issues
+
+<AccordionGroup>
+  <Accordion title="Slow page loading" icon="gauge">
+    **Symptoms:** Pages take a long time to load.
+
+    **Possible Causes:**
+    1. Large data volumes
+    2. Network connectivity
+    3. Browser cache issues
+
+    **Solutions:**
+    1. **Use pagination** - Load smaller data sets
+    2. **Apply filters** - Reduce data to view
+    3. **Clear cache** - Clear browser cache and reload
+    4. **Check connection** - Verify your internet connection
+    5. **Try different browser** - Rule out browser issues
+  </Accordion>
+
+  <Accordion title="Export timing out" icon="download">
+    **Symptoms:** Data exports fail or take too long.
+
+    **Possible Causes:**
+    1. Exporting too much data
+    2. Network timeout
+    3. Server load
+
+    **Solutions:**
+    1. **Export smaller sets** - Filter data before exporting
+    2. **Use date ranges** - Export by time period
+    3. **Request via email** - Large exports sent via email link
+    4. **Try off-peak hours** - Less server load
+  </Accordion>
+</AccordionGroup>
+
+## Webhook Issues
+
+<AccordionGroup>
+  <Accordion title="Webhooks not received" icon="webhook">
+    **Symptoms:** Real-time updates not working.
+
+    **Possible Causes:**
+    1. Webhook not configured in ATS
+    2. Incorrect webhook URL
+    3. Webhook disabled
+    4. Firewall blocking
+
+    **Solutions:**
+    1. **Verify configuration** - Check webhook settings in ATS
+    2. **Test webhook** - Use ATS "test" feature
+    3. **Check URL** - Ensure URL matches exactly
+    4. **Enable webhook** - Make sure it's active
+    5. **Review logs** - Check ATS webhook delivery logs
+  </Accordion>
+
+  <Accordion title="Webhook signature failures" icon="key">
+    **Symptoms:** Webhooks received but rejected.
+
+    **Possible Causes:**
+    1. Incorrect webhook secret
+    2. Secret was changed
+    3. Encoding mismatch
+
+    **Solutions:**
+    1. **Re-copy secret** - Get fresh secret from ShortlistLLM
+    2. **Update ATS** - Enter new secret in ATS webhook settings
+    3. **Regenerate** - Generate new secret if needed
+    4. **Test again** - Verify with test webhook
+  </Accordion>
+</AccordionGroup>
+
+## Getting More Help
+
+### Self-Service Resources
+
+- **FAQ**: Check our [FAQ page](/troubleshooting/faq) for quick answers
+- **API Docs**: Review [API documentation](/api-reference/introduction) for technical issues
+- **Status Page**: Check system status at status.shortlistllm.com
+
+### Contact Support
+
+If you can't resolve the issue:
+
+1. Gather relevant information:
+   - Error messages
+   - Screenshots
+   - Candidate/Job IDs
+   - Steps to reproduce
+
+2. Contact us:
+   - **Email**: support@shortlistllm.com
+   - **In-app**: Click the support icon
+
+<Note>
+Include your tenant ID and user email when contacting support for faster resolution.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="FAQ" icon="circle-question" href="/troubleshooting/faq">
+    Frequently asked questions
+  </Card>
+  <Card title="Integration Guide" icon="plug" href="/integrations/overview">
+    ATS integration troubleshooting
+  </Card>
+</CardGroup>

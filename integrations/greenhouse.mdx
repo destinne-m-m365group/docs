@@ -1,0 +1,349 @@
+---
+title: 'Greenhouse Integration'
+description: 'Connect ShortlistLLM to your Greenhouse ATS'
+icon: 'leaf'
+---
+
+# Greenhouse Integration
+
+This guide walks you through connecting ShortlistLLM to your Greenhouse Applicant Tracking System.
+
+## Prerequisites
+
+Before you begin, ensure you have:
+
+- A Greenhouse account with admin or developer access
+- Permission to create API credentials in Dev Center
+- Harvest API access enabled for your account
+
+## Step 1: Create Greenhouse API Key
+
+<Steps>
+  <Step title="Log in to Greenhouse">
+    Access your Greenhouse account at [app.greenhouse.io](https://app.greenhouse.io)
+  </Step>
+  <Step title="Open Dev Center">
+    Click the gear icon > **Dev Center** > **API Credential Management**
+  </Step>
+  <Step title="Create New Credential">
+    Click **Create New API Key**
+  </Step>
+  <Step title="Select API Type">
+    Choose **Harvest API** for full data access
+  </Step>
+  <Step title="Name Your Key">
+    Enter a descriptive name like "ShortlistLLM Integration"
+  </Step>
+  <Step title="Set Permissions">
+    Enable the required permissions (see below)
+  </Step>
+  <Step title="Generate and Copy">
+    Click **Create** and copy the API key immediately
+  </Step>
+</Steps>
+
+<Warning>
+Greenhouse only shows the API key once. Copy it immediately and store it securely.
+</Warning>
+
+### Required Permissions
+
+Configure these permissions for your API key:
+
+| Permission | Access Level | Required |
+|------------|-------------|----------|
+| Jobs | Read | Yes |
+| Candidates | Read/Write | Yes |
+| Applications | Read/Write | Yes |
+| Scorecards | Read | Recommended |
+| Custom Fields | Read | Recommended |
+
+### Permission Details
+
+- **Jobs Read**: Import job postings and requirements
+- **Candidates Read/Write**: Access profiles and update status
+- **Applications Read/Write**: View applications and sync decisions
+- **Scorecards Read**: Access existing evaluation data
+- **Custom Fields Read**: Import custom candidate data
+
+## Step 2: Configure in ShortlistLLM
+
+<Steps>
+  <Step title="Open Settings">
+    In ShortlistLLM, navigate to **Settings** > **Integrations**
+  </Step>
+  <Step title="Select Greenhouse">
+    Click on the **Greenhouse** integration card
+  </Step>
+  <Step title="Enter API Key">
+    Paste your Harvest API key in the **API Key** field
+  </Step>
+  <Step title="Enter Subdomain">
+    Enter your Greenhouse subdomain (e.g., "yourcompany" if your URL is yourcompany.greenhouse.io)
+  </Step>
+  <Step title="Test Connection">
+    Click **Test Connection** to verify
+  </Step>
+  <Step title="Save">
+    Click **Save** to complete setup
+  </Step>
+</Steps>
+
+### Connection Test Results
+
+| Result | Meaning | Action |
+|--------|---------|--------|
+| Success | API key is valid and has permissions | Proceed to sync |
+| Invalid Key | API key is incorrect | Re-copy the key |
+| Permission Error | Missing required permissions | Update API key permissions |
+| Not Found | Subdomain is incorrect | Check your Greenhouse URL |
+
+## Step 3: Initial Data Sync
+
+After connecting, the initial sync begins automatically:
+
+### Sync Process
+
+| Phase | Duration | Data |
+|-------|----------|------|
+| Jobs | 1-2 min | All open jobs |
+| Candidates | 5-15 min | Active candidates |
+| Applications | 5-10 min | Job applications |
+| Custom Fields | 1 min | Field definitions |
+
+<Note>
+Large Greenhouse accounts (10,000+ candidates) may take longer for initial sync. The system syncs in batches to avoid API rate limits.
+</Note>
+
+### Verifying Sync
+
+1. Go to the **Jobs** page
+2. Verify your Greenhouse jobs appear
+3. Check candidate counts match expectations
+4. Review any sync errors in **Settings** > **Integration Logs**
+
+## Step 4: Set Up Webhooks
+
+Webhooks enable instant candidate syncing:
+
+### Creating the Webhook
+
+<Steps>
+  <Step title="Copy Webhook URL">
+    In ShortlistLLM, go to **Settings** > **Webhooks**
+    Copy your unique webhook endpoint URL
+  </Step>
+  <Step title="Open Greenhouse Dev Center">
+    In Greenhouse, go to **Dev Center** > **Webhooks**
+  </Step>
+  <Step title="Create Webhook">
+    Click **Create New Webhook**
+  </Step>
+  <Step title="Configure Webhook">
+    - **Name**: "ShortlistLLM"
+    - **Endpoint URL**: Paste the URL from step 1
+    - **Secret Key**: Copy from ShortlistLLM webhook settings
+  </Step>
+  <Step title="Select Events">
+    Enable these events:
+    - Application created
+    - Candidate merged
+    - Job post updated
+  </Step>
+  <Step title="Save and Enable">
+    Save the webhook and ensure it's enabled
+  </Step>
+</Steps>
+
+### Webhook Events
+
+| Event | Action in ShortlistLLM |
+|-------|----------------------|
+| application_created | Queue candidate for AI processing |
+| candidate_merged | Update merged candidate data |
+| job_post_updated | Refresh job and ICP |
+
+### Testing Webhooks
+
+1. In Greenhouse webhook settings, click **Test**
+2. Check ShortlistLLM logs for incoming webhook
+3. Verify test candidate appears in queue
+
+## Pipeline Stage Mapping
+
+### Default Greenhouse Stages
+
+| Greenhouse Stage | ShortlistLLM Stage | Notes |
+|-----------------|-------------------|-------|
+| Application Review | In Queue | Candidates here get processed |
+| Preliminary Screen | In Queue | Also processed |
+| Phone Interview | Shortlisted | Already advanced |
+| On-site Interview | Shortlisted | Already advanced |
+| Offer | N/A | No processing needed |
+| Rejected | Dropped | No processing needed |
+
+### Custom Stage Configuration
+
+If you have custom stages:
+
+1. Go to **Settings** > **Stage Mapping**
+2. Select your Greenhouse stages
+3. Map to ShortlistLLM stages:
+   - **In Queue**: Stages where candidates should be AI-scored
+   - **Shortlisted**: Stages for passed candidates
+   - **Dropped**: Rejection stages
+
+## Decision Sync Behavior
+
+### When Candidates are Shortlisted
+
+1. Application moved to your configured "Shortlisted" stage
+2. Scorecard entry added with AI assessment
+3. Note added with detailed reasoning
+4. Tag applied (optional): "AI-Recommended"
+
+### When Candidates are Dropped
+
+1. Application moved to "Rejected" stage
+2. Rejection reason includes AI reasoning
+3. Note added with explanation
+4. Tag applied (optional): "AI-Declined"
+
+### AI Notes in Greenhouse
+
+```
+ShortlistLLM Assessment
+=======================
+Match Score: 82%
+Decision: Shortlisted (Priority)
+
+Scoring Breakdown:
+- Skills Match: 85%
+- Experience Match: 80%
+- Education Match: 90%
+- Location Match: 75%
+
+Key Strengths:
+• 6 years of relevant experience in software engineering
+• Strong proficiency in required tech stack (Python, AWS)
+• Master's degree in Computer Science
+
+Areas to Explore:
+• No direct experience with our specific industry
+• Leadership experience is limited
+
+Recommendation: Strong technical candidate. Proceed to phone screen
+to evaluate industry knowledge and leadership potential.
+
+---
+Processed by ShortlistLLM on 2026-02-05
+```
+
+## Advanced Configuration
+
+### Custom Fields
+
+Map Greenhouse custom fields to ShortlistLLM:
+
+1. Go to **Settings** > **Field Mapping**
+2. Select Greenhouse custom fields
+3. Map to ShortlistLLM fields (or create new)
+4. Save configuration
+
+### EEOC Data Handling
+
+ShortlistLLM does **not** access or process EEOC demographic data:
+
+- Protected characteristics are excluded from AI processing
+- No bias from demographic information
+- Compliant with fair hiring practices
+
+<Note>
+ShortlistLLM only accesses professional qualifications, skills, and experience data for scoring.
+</Note>
+
+## Rate Limits
+
+Greenhouse enforces API rate limits:
+
+| Limit Type | Value |
+|------------|-------|
+| Per Minute | 50 requests |
+| Per Day | Varies by plan |
+
+ShortlistLLM handles rate limits automatically:
+
+- Batches requests to stay under limits
+- Queues excess requests
+- Retries failed requests with backoff
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="API Key Invalid" icon="key">
+    **Symptoms:** Connection test fails, "Unauthorized" error
+
+    **Solutions:**
+    1. Verify you're using a Harvest API key (not Partner API)
+    2. Regenerate the API key in Greenhouse
+    3. Ensure no extra spaces when pasting the key
+  </Accordion>
+
+  <Accordion title="Jobs Not Syncing" icon="briefcase">
+    **Symptoms:** No jobs appear after connecting
+
+    **Solutions:**
+    1. Verify jobs are "Open" status in Greenhouse
+    2. Check API key has Jobs Read permission
+    3. Verify subdomain is correct
+    4. Wait for sync to complete (check logs)
+  </Accordion>
+
+  <Accordion title="Candidates Not Processing" icon="user">
+    **Symptoms:** Candidates stuck in queue
+
+    **Solutions:**
+    1. Verify webhook is configured and enabled
+    2. Check candidate is in a mapped "In Queue" stage
+    3. Ensure candidate has a resume attached
+    4. Check API key has Candidates Read permission
+  </Accordion>
+
+  <Accordion title="Decisions Not Syncing" icon="arrows-rotate">
+    **Symptoms:** AI decisions don't appear in Greenhouse
+
+    **Solutions:**
+    1. Verify API key has Candidates Write permission
+    2. Check Applications Write permission
+    3. Review sync logs for specific errors
+    4. Verify target stages exist in your Greenhouse pipeline
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Dedicated API Key" icon="key">
+    Create a separate API key just for ShortlistLLM
+  </Card>
+  <Card title="Enable Webhooks" icon="bolt">
+    Webhooks ensure candidates are processed immediately
+  </Card>
+  <Card title="Map Stages Carefully" icon="sitemap">
+    Only map stages where you want AI processing
+  </Card>
+  <Card title="Monitor Regularly" icon="chart-line">
+    Check sync status and logs weekly
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Enable Shortlisting" icon="robot" href="/user-guide/jobs">
+    Turn on AI for your jobs
+  </Card>
+  <Card title="Webhook Details" icon="webhook" href="/integrations/webhooks">
+    Advanced webhook configuration
+  </Card>
+</CardGroup>

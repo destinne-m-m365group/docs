@@ -1,0 +1,186 @@
+---
+title: 'Managing Jobs'
+description: 'View, filter, and manage job postings with AI shortlisting'
+icon: 'briefcase'
+---
+
+# Managing Jobs
+
+The Jobs page allows you to view all job postings synced from your ATS, enable AI shortlisting, and monitor candidate pipelines for each position.
+
+## Jobs List
+
+The jobs list displays all positions from your connected ATS:
+
+### Job Information
+
+Each job card shows:
+
+- **Position Name** - Job title
+- **Location** - City, state, country or "Remote"
+- **Status** - Active, Inactive, or Closed
+- **Candidates in Queue** - Waiting for AI processing
+- **Shortlisted** - Candidates that passed screening
+- **Dropped** - Candidates that didn't meet thresholds
+
+### Job Status Indicators
+
+| Status | Icon | Meaning |
+|--------|------|---------|
+| Active | Green dot | AI shortlisting enabled, processing candidates |
+| Idle | Yellow dot | Enabled but no recent candidates |
+| Disabled | Gray dot | AI shortlisting turned off |
+
+## Enabling AI Shortlisting
+
+To enable AI shortlisting for a job:
+
+<Steps>
+  <Step title="Find the Job">
+    Navigate to the Jobs page and locate the position
+  </Step>
+  <Step title="Click Enable">
+    Click the **Enable Shortlisting** toggle or button
+  </Step>
+  <Step title="Wait for Persona">
+    ShortlistLLM generates an Ideal Candidate Persona (takes ~30 seconds)
+  </Step>
+  <Step title="Processing Begins">
+    New candidates will automatically be scored
+  </Step>
+</Steps>
+
+<Note>
+Only new candidates are processed by default. Use "Reprocess All" to score existing candidates.
+</Note>
+
+## Filtering Jobs
+
+Use the filter options to find specific jobs:
+
+### Quick Filters
+
+- **All Jobs** - Show all positions
+- **Active** - Only AI-enabled jobs
+- **With Candidates** - Jobs with candidates in queue
+- **Recently Updated** - Jobs with recent activity
+
+### Advanced Filtering
+
+Build complex queries using the query builder:
+
+```
+status = "active" AND location CONTAINS "remote" AND candidates_in_queue > 0
+```
+
+Supported operators:
+- `=`, `!=` - Equals, not equals
+- `>`, `<`, `>=`, `<=` - Numeric comparisons
+- `CONTAINS` - Text search
+- `AND`, `OR` - Combine conditions
+
+## Sorting Options
+
+Sort the jobs list by:
+
+| Sort Option | Description |
+|-------------|-------------|
+| Newest First | Most recently created jobs |
+| Most Candidates | Jobs with most candidates in queue |
+| Most Shortlisted | Jobs with highest shortlist count |
+| Alphabetical | A-Z by position name |
+
+## Job Detail View
+
+Click on any job to view its details:
+
+### Overview Tab
+
+- Full job description
+- Location and work arrangement
+- Required qualifications
+- AI-generated Ideal Candidate Persona
+
+### Candidates Tab
+
+- List of all candidates for this job
+- AI scores and decisions
+- Quick actions (shortlist, drop, reprocess)
+
+### Analytics Tab
+
+- Processing statistics for this job
+- Score distribution chart
+- Decision breakdown (shortlisted vs dropped)
+- Processing timeline
+
+## Job Actions
+
+### Refresh Persona
+
+Regenerate the Ideal Candidate Persona:
+
+1. Click the **Refresh Persona** button
+2. AI re-analyzes the job description
+3. Future candidates scored against new persona
+
+<Tip>
+Refresh the persona after significant job description updates to ensure accurate matching.
+</Tip>
+
+### Reprocess All Candidates
+
+Re-score all existing candidates:
+
+1. Click **Reprocess All** on the job detail page
+2. All candidates are queued for re-evaluation
+3. New scores replace previous ones
+
+<Warning>
+Reprocessing large candidate pools can take time and incur additional AI costs.
+</Warning>
+
+### Disable Shortlisting
+
+Turn off AI processing for a job:
+
+1. Click the **Disable Shortlisting** toggle
+2. New candidates will no longer be automatically scored
+3. Existing scores and decisions are preserved
+
+## Bulk Actions
+
+Select multiple jobs to perform bulk operations:
+
+- **Enable All** - Turn on shortlisting for selected jobs
+- **Disable All** - Turn off shortlisting for selected jobs
+- **Refresh All Personas** - Regenerate personas for selected jobs
+
+## Job Sync
+
+Jobs are automatically synced from your ATS:
+
+| Sync Type | Frequency |
+|-----------|-----------|
+| Automatic | Every 10 minutes |
+| Manual | Click "Sync Now" button |
+| Webhook | Real-time (if configured) |
+
+### Sync Status
+
+Check when jobs were last synced:
+
+- **Last Sync** - Timestamp of most recent sync
+- **Sync Status** - Success, Failed, In Progress
+- **Changes** - Number of jobs added/updated
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Candidate Evaluation" icon="user-check" href="/user-guide/candidates">
+    Learn how to review AI-scored candidates
+  </Card>
+  <Card title="AI Scoring Details" icon="brain" href="/user-guide/ai-scoring">
+    Understand how candidates are scored
+  </Card>
+</CardGroup>

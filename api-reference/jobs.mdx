@@ -1,0 +1,362 @@
+---
+title: 'Jobs API'
+description: 'Manage jobs and AI shortlisting'
+icon: 'briefcase'
+---
+
+# Jobs API
+
+Endpoints for managing job postings and AI shortlisting.
+
+## List Jobs
+
+Retrieve a paginated list of jobs.
+
+```http
+GET /jobs
+```
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | integer | 1 | Page number |
+| per_page | integer | 20 | Items per page (max 100) |
+| status | string | all | Filter by status: active, inactive, closed |
+| shortlisting_enabled | boolean | - | Filter by AI status |
+| search | string | - | Search job titles |
+| sort_by | string | created_at | Sort field |
+| sort_order | string | desc | asc or desc |
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": 12345,
+      "external_id": "job-abc-123",
+      "ats_provider": "manatal",
+      "position_name": "Senior Software Engineer",
+      "description": "We are looking for...",
+      "location": "New York, NY",
+      "city": "New York",
+      "state": "NY",
+      "country": "United States",
+      "status": "active",
+      "shortlisting_enabled": true,
+      "candidates_in_queue": 15,
+      "candidates_shortlisted": 45,
+      "candidates_dropped": 120,
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-02-05T14:30:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 150,
+    "total_pages": 8
+  }
+}
+```
+
+### Example
+
+```bash
+curl -X GET "http://202.61.230.22:8004/jobs?status=active&shortlisting_enabled=true" \
+  -H "Authorization: Bearer your-token"
+```
+
+---
+
+## Get Job
+
+Retrieve a single job by ID.
+
+```http
+GET /jobs/{id}
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Response
+
+```json
+{
+  "id": 12345,
+  "external_id": "job-abc-123",
+  "ats_provider": "manatal",
+  "position_name": "Senior Software Engineer",
+  "description": "Full job description...",
+  "requirements": "Requirements text...",
+  "location": "New York, NY",
+  "city": "New York",
+  "state": "NY",
+  "country": "United States",
+  "status": "active",
+  "shortlisting_enabled": true,
+  "ideal_candidate_persona": {
+    "id": "icp-uuid",
+    "full_analysis": "The ideal candidate...",
+    "created_at": "2026-01-16T10:00:00Z"
+  },
+  "statistics": {
+    "total_candidates": 180,
+    "in_queue": 15,
+    "shortlisted": 45,
+    "dropped": 120
+  },
+  "created_at": "2026-01-15T10:00:00Z",
+  "updated_at": "2026-02-05T14:30:00Z"
+}
+```
+
+---
+
+## Enable Shortlisting
+
+Enable AI shortlisting for a job.
+
+```http
+POST /jobs/{id}/enable-shortlisting
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Response
+
+```json
+{
+  "message": "AI shortlisting enabled",
+  "job": {
+    "id": 12345,
+    "shortlisting_enabled": true
+  },
+  "icp_status": "generating"
+}
+```
+
+<Note>
+The Ideal Candidate Persona (ICP) is generated asynchronously. Check the job details to see when it's ready.
+</Note>
+
+### Example
+
+```bash
+curl -X POST http://202.61.230.22:8004/jobs/12345/enable-shortlisting \
+  -H "Authorization: Bearer your-token"
+```
+
+---
+
+## Disable Shortlisting
+
+Disable AI shortlisting for a job.
+
+```http
+POST /jobs/{id}/disable-shortlisting
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Response
+
+```json
+{
+  "message": "AI shortlisting disabled",
+  "job": {
+    "id": 12345,
+    "shortlisting_enabled": false
+  }
+}
+```
+
+---
+
+## Refresh Persona
+
+Regenerate the Ideal Candidate Persona for a job.
+
+```http
+POST /jobs/{id}/refresh-icp
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Response
+
+```json
+{
+  "message": "ICP refresh started",
+  "job_id": 12345,
+  "status": "generating"
+}
+```
+
+<Note>
+Use this after updating job descriptions to ensure AI scoring reflects the latest requirements.
+</Note>
+
+---
+
+## Get Job Analytics
+
+Retrieve detailed analytics for a job.
+
+```http
+GET /jobs/{id}/analytics
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| period | string | 30d | Time period: 7d, 30d, 90d, all |
+
+### Response
+
+```json
+{
+  "job_id": 12345,
+  "period": "30d",
+  "summary": {
+    "total_candidates": 180,
+    "processed": 165,
+    "in_queue": 15,
+    "shortlisted": 45,
+    "dropped": 120,
+    "avg_score": 52.3,
+    "avg_processing_time_seconds": 48
+  },
+  "score_distribution": {
+    "0-25": 45,
+    "26-50": 75,
+    "51-75": 35,
+    "76-100": 10
+  },
+  "daily_processing": [
+    {"date": "2026-02-01", "processed": 12, "shortlisted": 3},
+    {"date": "2026-02-02", "processed": 8, "shortlisted": 2}
+  ]
+}
+```
+
+---
+
+## Reprocess All Candidates
+
+Queue all candidates for reprocessing.
+
+```http
+POST /jobs/{id}/reprocess-all
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Request Body (optional)
+
+```json
+{
+  "include_processed": true,
+  "include_dropped": false
+}
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| include_processed | boolean | true | Reprocess already scored candidates |
+| include_dropped | boolean | false | Reprocess dropped candidates |
+
+### Response
+
+```json
+{
+  "message": "Reprocessing queued",
+  "job_id": 12345,
+  "candidates_queued": 150
+}
+```
+
+<Warning>
+Reprocessing large numbers of candidates incurs additional AI processing costs.
+</Warning>
+
+---
+
+## Get Job Candidates
+
+List candidates for a specific job.
+
+```http
+GET /jobs/{id}/candidates
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | integer | Job ID |
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | integer | 1 | Page number |
+| per_page | integer | 20 | Items per page |
+| status | string | all | Filter: in_queue, shortlisted, dropped |
+| min_score | integer | - | Minimum match score |
+| max_score | integer | - | Maximum match score |
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": 67890,
+      "candidate": {
+        "id": 11111,
+        "full_name": "Jane Smith",
+        "email": "jane@example.com"
+      },
+      "match_score": 82,
+      "ai_conclusion": "shortlisted1",
+      "status": "synced",
+      "created_at": "2026-02-01T10:00:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 180,
+    "total_pages": 9
+  }
+}
+```

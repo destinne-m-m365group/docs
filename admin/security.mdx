@@ -1,0 +1,328 @@
+---
+title: 'Security & Compliance'
+description: 'Security features, data protection, and compliance information'
+icon: 'shield'
+---
+
+# Security & Compliance
+
+ShortlistLLM is built with enterprise-grade security to protect your recruitment data and ensure compliance with data protection regulations.
+
+## Data Security
+
+### Encryption
+
+All data is encrypted at rest and in transit:
+
+| Layer | Encryption |
+|-------|-----------|
+| Data at Rest | AES-256 encryption |
+| Data in Transit | TLS 1.3 |
+| API Keys | AES-256 with secure vault |
+| Passwords | bcrypt with salt |
+
+### Secure Credential Storage
+
+ATS credentials are stored using industry-leading security:
+
+- **Locker.io Integration**: Enterprise-grade secrets management
+- **Zero-Knowledge Architecture**: We never see your plain-text credentials
+- **Key Rotation**: Support for regular credential rotation
+
+<Note>
+ATS API keys are encrypted immediately upon entry and are never stored in plain text.
+</Note>
+
+## Authentication
+
+### Password Requirements
+
+- Minimum 8 characters
+- At least one uppercase letter
+- At least one lowercase letter
+- At least one number
+- At least one special character
+
+### Session Security
+
+| Feature | Description |
+|---------|-------------|
+| Session Timeout | 30 minutes of inactivity |
+| Concurrent Sessions | Limited per user |
+| Secure Cookies | HttpOnly, Secure, SameSite flags |
+| CSRF Protection | Token-based protection |
+
+### JWT Tokens
+
+Authentication uses JSON Web Tokens:
+
+| Token Type | Expiry | Purpose |
+|------------|--------|---------|
+| Access Token | 30 minutes | API authentication |
+| Refresh Token | 7 days | Token renewal |
+
+## Access Control
+
+### Role-Based Access Control (RBAC)
+
+Users are assigned roles with specific permissions:
+
+| Permission | Admin | Recruiter | Viewer |
+|------------|-------|-----------|--------|
+| View Jobs | Yes | Yes | Yes |
+| Enable AI | Yes | Yes | No |
+| View Candidates | Yes | Yes | Yes |
+| Override Decisions | Yes | Yes | No |
+| Manage Team | Yes | No | No |
+| Manage Integrations | Yes | No | No |
+| Billing Access | Yes | No | No |
+
+### Multi-Tenant Isolation
+
+Each organization's data is completely isolated:
+
+- Separate database schemas per tenant
+- Tenant ID verified on every request
+- No cross-tenant data access possible
+
+## Audit Logging
+
+### What's Logged
+
+All significant actions are recorded:
+
+| Category | Events |
+|----------|--------|
+| Authentication | Login, logout, failed attempts |
+| Data Access | Candidate views, exports |
+| Configuration | Setting changes, integration updates |
+| AI Processing | Candidate scoring, decision overrides |
+| Team Management | User invitations, role changes |
+
+### Log Retention
+
+| Log Type | Retention |
+|----------|-----------|
+| Security Events | 2 years |
+| Access Logs | 1 year |
+| Processing Logs | 90 days |
+| Error Logs | 30 days |
+
+### Accessing Audit Logs
+
+<Steps>
+  <Step title="Navigate to Logs">
+    Go to **Settings** > **Security** > **Audit Logs**
+  </Step>
+  <Step title="Filter Logs">
+    Filter by date range, user, or event type
+  </Step>
+  <Step title="Export if Needed">
+    Click **Export** for compliance documentation
+  </Step>
+</Steps>
+
+## API Security
+
+### Rate Limiting
+
+Protect against abuse with rate limits:
+
+| Endpoint Type | Limit |
+|--------------|-------|
+| Authentication | 10 requests/minute |
+| Standard API | 100-500 requests/minute |
+| Webhooks | 1000 requests/minute |
+
+### API Key Security
+
+- Keys are never logged
+- Keys can be revoked instantly
+- Keys support scoped permissions
+- Keys have configurable expiry
+
+## Infrastructure Security
+
+### Hosting
+
+ShortlistLLM infrastructure includes:
+
+- **Cloud Hosting**: Enterprise-grade cloud providers
+- **DDoS Protection**: Built-in protection against attacks
+- **Firewall**: Web Application Firewall (WAF)
+- **Monitoring**: 24/7 security monitoring
+
+### Network Security
+
+| Measure | Description |
+|---------|-------------|
+| HTTPS Only | All traffic encrypted |
+| IP Allowlisting | Optional IP restrictions |
+| VPC Isolation | Private network segments |
+| Intrusion Detection | Real-time threat monitoring |
+
+## AI & Data Processing
+
+### Data Used for AI
+
+ShortlistLLM AI only accesses:
+
+**Included:**
+- Resume/CV content
+- Job descriptions
+- Professional qualifications
+- Skills and experience
+
+**Excluded:**
+- Demographic information
+- Protected characteristics
+- EEOC data
+- Personal photos (not analyzed)
+
+### Bias Mitigation
+
+We actively work to reduce AI bias:
+
+- No demographic data in scoring
+- Regular bias audits
+- Transparent scoring explanations
+- Human oversight required for final decisions
+
+<Warning>
+AI scoring is a tool to assist human decision-making. Final hiring decisions should always involve human review.
+</Warning>
+
+### Third-Party AI Providers
+
+AI processing uses enterprise providers:
+
+| Provider | Use Case | Data Handling |
+|----------|----------|---------------|
+| Azure AI Foundry | Primary AI | Data not retained |
+| DeepSeek | Fallback | Data not retained |
+| Google Gemini | Fallback | Data not retained |
+
+All providers are contractually bound to:
+- Not use data for training
+- Delete data after processing
+- Comply with data protection laws
+
+## Compliance
+
+### GDPR Compliance
+
+ShortlistLLM supports GDPR requirements:
+
+| Requirement | Support |
+|-------------|---------|
+| Right to Access | Data export feature |
+| Right to Erasure | Account/data deletion |
+| Data Portability | Export in standard formats |
+| Consent Management | Clear data usage policies |
+| Breach Notification | Incident response procedures |
+
+### Data Subject Requests
+
+Handle GDPR requests:
+
+<Steps>
+  <Step title="Receive Request">
+    Log the data subject request
+  </Step>
+  <Step title="Verify Identity">
+    Confirm requester's identity
+  </Step>
+  <Step title="Process Request">
+    Access, export, or delete data as requested
+  </Step>
+  <Step title="Respond">
+    Respond within 30 days
+  </Step>
+</Steps>
+
+### SOC 2 Compliance
+
+ShortlistLLM maintains SOC 2 Type II compliance:
+
+- Trust Services Criteria
+- Annual third-party audits
+- Continuous monitoring
+- Documented controls
+
+### NYC LL144 (AI Bias Audit)
+
+For NYC employers, ShortlistLLM provides:
+
+- Bias audit reports
+- Adverse impact analysis
+- Required disclosures support
+- Annual audit facilitation
+
+<Note>
+Contact support for NYC LL144 compliance documentation.
+</Note>
+
+## Security Best Practices
+
+### For Administrators
+
+<CardGroup cols={2}>
+  <Card title="Regular Access Reviews" icon="clipboard-check">
+    Quarterly review of user access and permissions
+  </Card>
+  <Card title="Monitor Audit Logs" icon="eye">
+    Weekly review of security events
+  </Card>
+  <Card title="Credential Rotation" icon="rotate">
+    Rotate API keys and secrets regularly
+  </Card>
+  <Card title="Incident Response" icon="bell">
+    Document and test incident response procedures
+  </Card>
+</CardGroup>
+
+### For Users
+
+- Use strong, unique passwords
+- Log out after sessions
+- Don't share credentials
+- Report suspicious activity
+
+## Incident Response
+
+### Reporting Security Issues
+
+If you discover a security vulnerability:
+
+1. **Email**: security@shortlistllm.com
+2. **Do not** disclose publicly until resolved
+3. Include detailed reproduction steps
+4. We respond within 24 hours
+
+### Breach Notification
+
+In case of a data breach:
+
+1. Affected customers notified within 72 hours
+2. Regulatory authorities notified as required
+3. Incident report provided
+4. Remediation steps shared
+
+## Security Contacts
+
+| Topic | Contact |
+|-------|---------|
+| Security Issues | security@shortlistllm.com |
+| Compliance Questions | compliance@shortlistllm.com |
+| General Support | support@shortlistllm.com |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Team Management" icon="users" href="/admin/team">
+    Configure user access and roles
+  </Card>
+  <Card title="Tenant Settings" icon="building" href="/admin/tenant-settings">
+    Organization configuration
+  </Card>
+</CardGroup>

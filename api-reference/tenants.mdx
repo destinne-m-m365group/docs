@@ -1,0 +1,447 @@
+---
+title: 'Tenants API'
+description: 'Manage organization settings and team'
+icon: 'building'
+---
+
+# Tenants API
+
+Endpoints for managing organization (tenant) settings and team members.
+
+## Get Current Tenant
+
+Retrieve the current user's organization.
+
+```http
+GET /tenants/me
+```
+
+### Response
+
+```json
+{
+  "id": "tenant-uuid",
+  "name": "Acme Corporation",
+  "slug": "acme-corp",
+  "is_active": true,
+  "onboarding_completed": true,
+  "settings": {
+    "shortlist_thresholds": {
+      "shortlist1": 80.0,
+      "shortlist2": 50.0
+    },
+    "auto_enable_jobs": false,
+    "sync_notes": true,
+    "apply_tags": true
+  },
+  "logo_url": "https://...",
+  "website": "https://acme.com",
+  "company_size": "51-200",
+  "industry": "Technology",
+  "address": "123 Main St",
+  "city": "New York",
+  "state": "NY",
+  "country": "United States",
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-02-05T14:30:00Z"
+}
+```
+
+---
+
+## Update Tenant
+
+Update organization settings.
+
+```http
+PUT /tenants/{id}
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | string | Tenant UUID |
+
+### Request Body
+
+```json
+{
+  "name": "Acme Corporation",
+  "website": "https://acme.com",
+  "company_size": "51-200",
+  "industry": "Technology",
+  "settings": {
+    "shortlist_thresholds": {
+      "shortlist1": 75.0,
+      "shortlist2": 45.0
+    },
+    "auto_enable_jobs": true,
+    "sync_notes": true,
+    "apply_tags": true
+  }
+}
+```
+
+### Updatable Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| name | string | Organization name |
+| website | string | Company website URL |
+| company_size | string | Size range (1-10, 11-50, etc.) |
+| industry | string | Industry vertical |
+| address | string | Street address |
+| city | string | City |
+| state | string | State/Province |
+| country | string | Country |
+| settings | object | Configuration settings |
+
+### Settings Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| shortlist_thresholds.shortlist1 | number | Priority shortlist threshold (0-100) |
+| shortlist_thresholds.shortlist2 | number | Standard shortlist threshold (0-100) |
+| auto_enable_jobs | boolean | Auto-enable AI for new jobs |
+| sync_notes | boolean | Sync AI notes to ATS |
+| apply_tags | boolean | Apply tags to candidates |
+
+### Response
+
+```json
+{
+  "message": "Tenant updated successfully",
+  "tenant": {
+    "id": "tenant-uuid",
+    "name": "Acme Corporation",
+    "settings": {
+      "shortlist_thresholds": {
+        "shortlist1": 75.0,
+        "shortlist2": 45.0
+      }
+    },
+    "updated_at": "2026-02-05T14:35:00Z"
+  }
+}
+```
+
+<Note>
+Only users with Admin role can update tenant settings.
+</Note>
+
+---
+
+## List Team Members
+
+Get all team members in the organization.
+
+```http
+GET /tenants/{id}/team
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | string | Tenant UUID |
+
+### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | integer | 1 | Page number |
+| per_page | integer | 20 | Items per page |
+| role | string | all | Filter by role |
+| status | string | all | Filter: active, inactive, pending |
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": "user-uuid",
+      "email": "john@acme.com",
+      "first_name": "John",
+      "last_name": "Doe",
+      "role": "admin",
+      "is_active": true,
+      "profile_picture_url": "https://...",
+      "last_login": "2026-02-05T10:00:00Z",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "user-uuid-2",
+      "email": "jane@acme.com",
+      "first_name": "Jane",
+      "last_name": "Smith",
+      "role": "recruiter",
+      "is_active": true,
+      "last_login": "2026-02-04T15:30:00Z",
+      "created_at": "2026-01-15T00:00:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 12,
+    "total_pages": 1
+  }
+}
+```
+
+---
+
+## Invite Team Member
+
+Send an invitation to join the organization.
+
+```http
+POST /tenants/{id}/invite
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | string | Tenant UUID |
+
+### Request Body
+
+```json
+{
+  "email": "newuser@acme.com",
+  "role": "recruiter",
+  "message": "Welcome to the team!"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| email | string | Yes | Invitee's email |
+| role | string | Yes | Role: admin, recruiter, viewer |
+| message | string | No | Personal message in invitation |
+
+### Response
+
+```json
+{
+  "message": "Invitation sent successfully",
+  "invitation": {
+    "id": "invite-uuid",
+    "email": "newuser@acme.com",
+    "role": "recruiter",
+    "status": "pending",
+    "expires_at": "2026-02-12T14:30:00Z",
+    "created_at": "2026-02-05T14:30:00Z"
+  }
+}
+```
+
+### Errors
+
+| Code | Description |
+|------|-------------|
+| 400 | User already in organization |
+| 400 | Pending invitation exists |
+| 403 | Insufficient permissions |
+
+---
+
+## List Pending Invitations
+
+View outstanding invitations.
+
+```http
+GET /tenants/{id}/invitations
+```
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": "invite-uuid",
+      "email": "newuser@acme.com",
+      "role": "recruiter",
+      "status": "pending",
+      "invited_by": {
+        "id": "user-uuid",
+        "name": "John Doe"
+      },
+      "expires_at": "2026-02-12T14:30:00Z",
+      "created_at": "2026-02-05T14:30:00Z"
+    }
+  ]
+}
+```
+
+---
+
+## Cancel Invitation
+
+Revoke a pending invitation.
+
+```http
+DELETE /tenants/{id}/invitations/{invitation_id}
+```
+
+### Response
+
+```json
+{
+  "message": "Invitation cancelled"
+}
+```
+
+---
+
+## Update Team Member Role
+
+Change a team member's role.
+
+```http
+PUT /tenants/{id}/team/{user_id}
+```
+
+### Path Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | string | Tenant UUID |
+| user_id | string | User UUID |
+
+### Request Body
+
+```json
+{
+  "role": "admin"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Role updated successfully",
+  "user": {
+    "id": "user-uuid",
+    "email": "jane@acme.com",
+    "role": "admin"
+  }
+}
+```
+
+<Warning>
+You cannot change your own role. Another admin must make the change.
+</Warning>
+
+---
+
+## Remove Team Member
+
+Remove a user from the organization.
+
+```http
+DELETE /tenants/{id}/team/{user_id}
+```
+
+### Response
+
+```json
+{
+  "message": "User removed from organization"
+}
+```
+
+<Note>
+Removed users lose access immediately. Their activity history is retained for audit purposes.
+</Note>
+
+---
+
+## Get Email Domains
+
+List mapped email domains.
+
+```http
+GET /tenants/{id}/domains
+```
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": "domain-uuid",
+      "domain": "acme.com",
+      "is_primary": true,
+      "verified": true,
+      "auto_join_enabled": true,
+      "default_role": "recruiter",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+---
+
+## Add Email Domain
+
+Map a new email domain to the organization.
+
+```http
+POST /tenants/{id}/domains
+```
+
+### Request Body
+
+```json
+{
+  "domain": "subsidiary.acme.com",
+  "auto_join_enabled": true,
+  "default_role": "recruiter"
+}
+```
+
+### Response
+
+```json
+{
+  "message": "Domain added. Verification required.",
+  "domain": {
+    "id": "domain-uuid",
+    "domain": "subsidiary.acme.com",
+    "verified": false,
+    "verification_method": "dns",
+    "verification_record": "shortlistllm-verify=abc123"
+  }
+}
+```
+
+---
+
+## Verify Domain
+
+Complete domain verification.
+
+```http
+POST /tenants/{id}/domains/{domain_id}/verify
+```
+
+### Response
+
+```json
+{
+  "message": "Domain verified successfully",
+  "domain": {
+    "id": "domain-uuid",
+    "domain": "subsidiary.acme.com",
+    "verified": true
+  }
+}
+```
