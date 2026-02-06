@@ -3,8 +3,8 @@
   "theme": "mint",
   "name": "ShortlistLLM",
   "colors": {
-    "primary": "#2563EB",
-    "light": "#3B82F6",
+    "primary": "#3E97FF",
+    "light": "#60A5FA",
     "dark": "#1D4ED8"
   },
   "favicon": "/favicon.svg",
